@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+.venv312/
+.venv*/
+venv/
+
+# Databases
+*.db*
+*.sqlite
+*.sqlite3
+
+# Environment variables and secrets
+.env*
+!.env.example
+*.pem
+*.key
+
+# Development tools
+.codex/
+.vscode/
+.idea/
+.*_cache/
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db

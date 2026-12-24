@@ -1,0 +1,329 @@
+import asyncio
+import hashlib
+import inspect
+import json
+import os
+import secrets
+import sqlite3
+import time
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
+from pydantic import BaseModel, ConfigDict, Field, create_model
+
+import commerce as c
+from agent import respond
+
+hosts = ["localhost:*", "127.0.0.1:*", "testserver"] + os.getenv(
+    "PUBLIC_HOST", ""
+).split(",")
+server = FastMCP(
+    "Twiggy",
+    stateless_http=True,
+    json_response=True,
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=[h for h in hosts if h],
+        allowed_origins=["http://localhost:*", "http://127.0.0.1:*"]
+        + ["https://" + h for h in hosts[3:] if h],
+    ),
+)
+for fn in c.tools:
+    server.add_tool(fn, structured_output=True)
+remote = server.streamable_http_app()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    async with server.session_manager.run():
+        yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+class Authenticate:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["path"] in [
+            "/",
+            "/api/login",
+            "/api/signup",
+            "/api/eval/token",
+            "/docs",
+            "/openapi.json",
+            "/health",
+        ]:
+            return await self.app(scope, receive, send)
+        auth = Request(scope).headers.get("authorization", "")
+        ident = c.identify(auth[7:]) if auth.lower().startswith("bearer ") else None
+        if not ident:
+            return await JSONResponse(
+                {"detail": "Bearer token required"},
+                401,
+                headers={"WWW-Authenticate": "Bearer"},
+            )(scope, receive, send)
+        handle = c.uid.set(ident)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            c.uid.reset(handle)
+
+
+app.add_middleware(Authenticate)
+
+
+@app.exception_handler(ValueError)
+async def invalid(req, exc):
+    return JSONResponse({"detail": str(exc)}, 400)
+
+
+@app.get("/")
+def index():
+    return FileResponse(
+        c.ROOT / "index.html",
+        headers={"X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"},
+    )
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+
+class Login(BaseModel):
+    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=200)
+    password: str = Field(min_length=10, max_length=256)
+
+
+class Signup(Login):
+    profile: c.Profile
+
+
+def hashpass(value, salt):
+    return hashlib.scrypt(
+        value.encode(), salt=salt.encode(), n=32768, r=8, p=3, maxmem=67108864
+    ).hex()
+
+
+def session(db, user):
+    token = secrets.token_urlsafe(32)
+    db.execute(
+        "insert into sessions values(?,?,?)",
+        (c.digest(token), user, time.time() + 86400),
+    )
+    return {"token": token}
+
+
+def create(p, credentials=None):
+    salt = secrets.token_hex(16)
+    pw = salt + hashpass(credentials.password, salt) if credentials else None
+    with c.transaction() as db:
+        try:
+            new = db.execute(
+                "insert into users(email,password,profile) values(?,?,?)",
+                (
+                    credentials.email.lower() if credentials else None,
+                    pw,
+                    p.model_dump_json(),
+                ),
+            )
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, "Email unavailable")
+        return session(db, new.lastrowid)
+
+
+@app.post("/api/eval/token")
+def evaluate(p: c.Profile):
+    return create(p)
+
+
+@app.post("/api/signup")
+def signup(data: Signup):
+    return create(data.profile, data)
+
+
+@app.post("/api/login")
+def login(data: Login):
+    with c.transaction() as db:
+        row = db.execute(
+            "select * from users where email=?", (data.email.lower(),)
+        ).fetchone()
+    pw = row["password"] if row else "0" * 160
+    if not secrets.compare_digest(hashpass(data.password, pw[:32]), pw[32:]) or not row:
+        raise HTTPException(401, "Invalid login")
+    with c.transaction() as db:
+        return session(db, row["id"])
+
+
+@app.post("/api/logout")
+def logout(request: Request):
+    with c.transaction() as db:
+        db.execute(
+            "delete from sessions where digest=?",
+            (c.digest(request.headers["authorization"][7:]),),
+        )
+    return {"ok": True}
+
+
+app.get("/api/profile")(c.profile)
+
+
+@app.put("/api/profile")
+def update(p: c.Profile):
+    with c.transaction() as db:
+        db.execute(
+            "update users set profile=?,ticket=NULL,cart='{}',chat='{}' where id=?",
+            (p.model_dump_json(), c.uid.get()),
+        )
+    return p
+
+
+@app.get("/api/orders")
+def orders():
+    with c.transaction() as db:
+        return [
+            c.lookup(db, row[0])
+            for row in db.execute(
+                "select id from orders where user=? order by created desc limit 20",
+                (c.uid.get(),),
+            )
+        ]
+
+
+def route(fn):
+    args = {
+        k: (v.annotation, ... if v.default is inspect.Parameter.empty else v.default)
+        for k, v in inspect.signature(fn).parameters.items()
+    }
+    Payload = create_model(
+        fn.__name__ + "Input", __config__=ConfigDict(extra="forbid"), **args
+    )
+
+    @app.post(
+        "/api/" + fn.__name__,
+        name=fn.__name__,
+        response_model=inspect.signature(fn).return_annotation,
+    )
+    def invoke(data: Payload):
+        return fn(**data.model_dump())
+
+
+for fn in c.tools:
+    route(fn)
+
+
+class Message(BaseModel):
+    text: str = Field(min_length=1, max_length=600)
+
+
+locks = [asyncio.Lock() for _ in range(128)]
+
+
+async def run(text, auth, q):
+    async with locks[c.uid.get() % 128]:
+        try:
+            async with (
+                httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app),
+                    headers={"authorization": auth},
+                ) as client,
+                streamable_http_client("http://testserver/mcp", http_client=client) as (
+                    read,
+                    write,
+                    _,
+                ),
+                ClientSession(read, write) as session,
+            ):
+                await session.initialize()
+
+                async def call(name, **args):
+                    await q.put(
+                        {
+                            "tool": name,
+                            "args": {
+                                k: v for k, v in args.items() if k != "confirmation_id"
+                            },
+                        }
+                    )
+                    result = await session.call_tool(name, args)
+                    if result.isError:
+                        raise ValueError(result.content[0].text)
+                    obj = result.structuredContent
+                    return obj.get("result", obj)
+
+                with c.transaction() as db:
+                    state = json.loads(c.user(db)["chat"])
+                try:
+                    reply = await respond(
+                        text, call, state, [o.model_dump() for o in orders()]
+                    )
+                except ValueError as e:
+                    state.clear()
+                    reply = "Could not complete that step. " + str(e).split(": ")[-1]
+                with c.transaction() as db:
+                    db.execute(
+                        "update users set chat=? where id=?",
+                        (json.dumps(state), c.uid.get()),
+                    )
+                for word in reply.split(" "):
+                    await q.put({"delta": word + " "})
+                    await asyncio.sleep(0.008)
+        except Exception:
+            import logging
+
+            logging.exception("Chat failure")
+            await q.put(
+                {"delta": "Service unavailable. Check your cart before retrying."}
+            )
+        finally:
+            await q.put(None)
+
+
+@app.post("/api/chat")
+async def chat(message: Message, request: Request):
+    async def stream():
+        q = asyncio.Queue()
+        task = asyncio.create_task(
+            run(message.text, request.headers["authorization"], q)
+        )
+        try:
+            while (event := await q.get()) is not None:
+                yield json.dumps(event) + "\n"
+        finally:
+            if not task.done():
+                task.cancel()
+
+    return StreamingResponse(
+        stream(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"}
+    )
+
+
+@app.get("/api/events/{order_id}")
+async def events(order_id: str):
+    async def stream():
+        last = None
+        while True:
+            order = c.track_order(order_id)
+            if last != order.status:
+                yield "data: " + order.model_dump_json() + "\n\n"
+                last = order.status
+            if last in ("DELIVERED", "CANCELLED"):
+                break
+            await asyncio.sleep(1)
+
+    c.track_order(order_id)
+    return StreamingResponse(
+        stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
+    )
+
+
+app.mount("/", remote)
