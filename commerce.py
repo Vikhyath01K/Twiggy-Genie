@@ -276,20 +276,23 @@ def search_restaurants(
             continue
         if r["rating"] < min_rating:
             continue
-        m = menu(p, r)
-        m.dishes = [
-            d
-            for d in m.dishes
-            if (not veg or d.veg_type == "veg")
-            and safe(d.model_dump(), diet or p.diet, avoid)
-            and min_spice <= d.spice_level <= max_spice
-            and (max_price is None or d.price <= max_price)
-            and (max_eta_minutes is None or d.eta_minutes <= max_eta_minutes)
-            and query.lower() in f"{m.name} {m.id} {m.cuisine} {d.name}".lower()
-        ]
-        if m.dishes:
-            m.eta_minutes = min(d.eta_minutes for d in m.dishes)
-            result.append(m)
+        km, minutes = travel(p, r)
+        matches = []
+        for d in by_restaurant[r["id"]]:
+            eta = d["prep_minutes"] + minutes
+            if (
+                (max_price is None or d["price"] <= max_price)
+                and (max_eta_minutes is None or eta <= max_eta_minutes)
+                and min_spice <= d["spice_level"] <= max_spice
+                and (not veg or d["veg_type"] == "veg")
+                and safe(d, p.diet, p.allergens)
+                and safe(d, diet or p.diet, avoid)
+                and query.lower() in f"{r['name']} {r['id']} {r['cuisine']} {d['name']}".lower()
+            ):
+                matches.append(Dish(**d, eta_minutes=eta))
+        if matches:
+            result.append(Restaurant(**r, distance_km=km, travel_minutes=minutes,
+                                     eta_minutes=min(d.eta_minutes for d in matches), dishes=matches))
     return Search(restaurants=sorted(result, key=lambda x: -x.rating))
 
 

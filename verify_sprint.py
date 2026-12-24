@@ -1,4 +1,5 @@
 """Run local TCP checks on an ephemeral port with a disposable database."""
+from contextlib import contextmanager
 import os
 import socket
 import subprocess
@@ -11,7 +12,8 @@ import httpx
 import uvicorn
 
 
-def main(live):
+@contextmanager
+def isolated(live):
     with tempfile.TemporaryDirectory() as folder, socket.socket() as sock:
         os.environ["DB"] = os.path.join(folder, "test.db")
         if not live:
@@ -31,17 +33,22 @@ def main(live):
                 time.sleep(.05)
             else:
                 raise TimeoutError("Server startup timeout")
-            if live:
-                from check_gemini import check
-                with httpx.Client(base_url=base, timeout=35, trust_env=False) as client:
-                    check(client)
-            else:
-                os.environ["EVAL_OUTPUT"] = "docs/results-2.1.1.json"
-                for script in ("smoke.py", "evaluate.py"):
-                    subprocess.run([sys.executable, "-X", "utf8", script], check=True)
+            yield base
         finally:
             server.should_exit = True
             thread.join()
+
+
+def main(live):
+    with isolated(live) as base:
+        if live:
+            from check_gemini import check
+            with httpx.Client(base_url=base, timeout=35, trust_env=False) as client:
+                check(client)
+        else:
+            os.environ["EVAL_OUTPUT"] = os.path.join(os.path.dirname(os.environ["DB"]), "verification.json")
+            for script in ("smoke.py", "evaluate.py"):
+                subprocess.run([sys.executable, "-X", "utf8", script], check=True)
 
 
 if __name__ == "__main__":

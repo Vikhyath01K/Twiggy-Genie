@@ -38,7 +38,7 @@ def chat(text, trace, metrics=None):
     return "".join(e.get("delta", "") for e in events)
 
 
-def run(case):
+def run(case, chat=chat, observe=None):
     p, e = case["profile"], case["expect"]
     trace = []
     client.headers["Authorization"] = "Bearer " + post("eval/token", **p)["token"]
@@ -108,6 +108,8 @@ def run(case):
             and final[0]["items"] == items
             and final[0]["total"] == cart["total"]
         )
+    if observe:
+        observe(cart, orders())
     return dict(
         id=case["id"],
         success=bool(ok and not violations),

@@ -457,6 +457,36 @@ class Scenarios(unittest.TestCase):
         self.assertLessEqual(cart["items"][0]["spice_level"], 2)
         self.assertNotIn("peanut", cart["items"][0]["allergens"])
 
+    def test_concurrent_isolation(self):
+        from concurrent.futures import ThreadPoolExecutor
+        tokens = [self.post("eval/token", **self.profile)["token"] for _ in range(2)]
+
+        def shop(index):
+            headers = {"Authorization": "Bearer " + tokens[index]}
+            self.h.post("/api/chat", headers=headers, json={"text": ["D1066", "D0001"][index]}).raise_for_status()
+            return self.h.post("/api/view_cart", headers=headers, json={}).json()["total"]
+
+        with ThreadPoolExecutor(2) as workers:
+            self.assertEqual(list(workers.map(shop, [0, 1])), [286, 343])
+
+    def test_retry_cannot_duplicate_mutation(self):
+        from test_sprint22 import ProviderError
+        with patch.dict(os.environ, LLM_ENABLED="true", GEMINI_API_KEY="dummy", LLM_MAX_RETRIES="2"), patch(
+            "planner.generate", side_effect=ProviderError(503)
+        ) as generate:
+            reply = self.chat("spicy under 300")
+        self.assertEqual(generate.await_count, 3)
+        self.assertIn("Reply yes", reply)
+        self.assertEqual(self.post("view_cart")["items"][0]["quantity"], 1)
+        self.assertFalse(self.h.get("/api/orders").json())
+
+    def test_stream_metrics(self):
+        events = [json.loads(line) for line in self.h.post("/api/chat", json={"text":"D1066"}).text.splitlines()]
+        metrics = events[-1]["metrics"]
+        self.assertEqual([x["tool"] for x in metrics["calls"]], [e["tool"] for e in events if "tool" in e])
+        self.assertAlmostEqual(sum(x["ms"] for x in metrics["calls"]), metrics["mcp_ms"], delta=0.01)
+        self.assertTrue(all("args" not in x for x in metrics["calls"]))
+
     def test_catalogue_injection_removed(self):
         self.assertTrue(all("description" not in r for r in c.restaurants.values()))
         self.assertNotIn("description", self.post("get_menu", restaurant_id="R007"))

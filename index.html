@@ -653,12 +653,17 @@
       $("msg").value = "";
       node($("feed"), "div", text, "bubble mine");
       scrollFeed();
-      let answer;
+      let answer, progress;
       try {
         await guest();
         let res = await api("chat", { text }, "POST", true);
         await lines(res, (line) => {
           let e = JSON.parse(line);
+          if (e.phase) {
+            progress ??= node($("feed"), "div", "", "trace");
+            progress.setAttribute("role", "status");
+            progress.textContent = e.phase + "…";
+          }
           if (e.planner) {
             const p = e.planner;
             const trace = node($("feed"), "details", "", "trace");
@@ -669,7 +674,8 @@
             let trace = node($("feed"), "details", "", "trace");
             node(trace, "summary", "↳ " + e.tool.replaceAll("_", " "));
             node(trace, "div", JSON.stringify(e.args));
-          } else {
+          } else if (e.delta) {
+            progress?.remove();
             answer ??= node($("feed"), "div", "", "bubble");
             answer.textContent += e.delta;
           }

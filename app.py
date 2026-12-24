@@ -1,5 +1,7 @@
 import asyncio
 import hashlib
+from functools import lru_cache
+from jsonschema.validators import validator_for
 import inspect
 import json
 import os
@@ -245,9 +247,30 @@ def persist(state):
         db.execute("update users set chat=? where id=?", (json.dumps(state), c.uid.get()))
 
 
+@lru_cache(maxsize=16)
+def compiled_validator(schema_json):
+    schema = json.loads(schema_json)
+    cls = validator_for(schema)
+    cls.check_schema(schema)
+    return cls(schema)
+
+
+class LocalSession(ClientSession):
+    """Pinned MCP 1.29 hook. Cache only checked schemas, never response data."""
+
+    async def _validate_tool_result(self, name, result):
+        if name not in self._tool_output_schemas:
+            await self.list_tools()
+        schema = self._tool_output_schemas.get(name)
+        if schema is None or result.structuredContent is None:
+            raise RuntimeError("Missing MCP schema or structured result")
+        compiled_validator(json.dumps(schema, sort_keys=True)).validate(result.structuredContent)
+
+
 async def run(text, auth, q):
     started = time.perf_counter()
     mcp_ms = 0.0
+    timings = []
     async with locks[c.uid.get() % 128]:
         try:
             async with (
@@ -260,7 +283,7 @@ async def run(text, auth, q):
                     write,
                     _,
                 ),
-                ClientSession(read, write) as session,
+                LocalSession(read, write) as session,
             ):
                 await session.initialize()
 
@@ -268,6 +291,9 @@ async def run(text, auth, q):
                     await q.put(
                         {
                             "tool": name,
+                            "phase": {"search_restaurants": "Searching the menu",
+                                      "add_to_cart": "Validating your cart",
+                                      "preview_order": "Preparing your preview"}.get(name),
                             "args": {
                                 k: v for k, v in args.items() if k != "confirmation_id"
                             },
@@ -276,7 +302,9 @@ async def run(text, auth, q):
                     nonlocal mcp_ms
                     before = time.perf_counter()
                     result = await session.call_tool(name, args)
-                    mcp_ms += 1000 * (time.perf_counter() - before)
+                    duration = 1000 * (time.perf_counter() - before)
+                    timings.append(dict(tool=name, ms=round(duration, 3)))
+                    mcp_ms += duration
                     if result.isError:
                         raise ValueError(result.content[0].text)
                     obj = result.structuredContent
@@ -300,7 +328,7 @@ async def run(text, auth, q):
                     reply = "Could not complete that step. " + str(e).split(": ")[-1]
                 await asyncio.to_thread(persist, state)
                 await q.put({"delta": reply + " ", "metrics": {
-                    "mcp_ms": round(mcp_ms, 2),
+                    "mcp_ms": round(mcp_ms, 2), "calls": timings,
                     "elapsed_ms": round(1000 * (time.perf_counter()-started), 2)
                 }})
         except Exception:

@@ -1,0 +1,981 @@
+{
+  "eligible_dishes": {
+    "5": 0,
+    "8": 23,
+    "13": 36,
+    "15": 0,
+    "20": 0,
+    "22": 20,
+    "27": 22,
+    "29": 0,
+    "34": 0,
+    "36": 26
+  },
+  "infeasible": [
+    5,
+    15,
+    20,
+    29,
+    34
+  ],
+  "mvp": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {},
+    "mean_tools": 3.1,
+    "safe_unfulfilled": [],
+    "model_cases": 0,
+    "invocations": 0,
+    "invocation_pct": 0.0,
+    "live_valid": 0,
+    "live_valid_task_success": 0,
+    "fallback_cases": 0,
+    "fallback_pct": null,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 279.1,
+      "median": 301.0,
+      "p90": 423,
+      "p95": 506
+    },
+    "end_to_end_ms": null,
+    "visible_ms": null,
+    "useful_ms": null,
+    "attempted_planner_ms": null,
+    "validated_live_planner_ms": null,
+    "local_first_reply_ms": null,
+    "reported_tokens": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0
+    },
+    "missing_usage": 0,
+    "cost_usd": 0
+  },
+  "sprint211": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {},
+    "mean_tools": 3.325,
+    "safe_unfulfilled": [],
+    "model_cases": 0,
+    "invocations": 0,
+    "invocation_pct": 0.0,
+    "live_valid": 0,
+    "live_valid_task_success": 0,
+    "fallback_cases": 0,
+    "fallback_pct": null,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 166.4,
+      "median": 169.5,
+      "p90": 241,
+      "p95": 250
+    },
+    "end_to_end_ms": null,
+    "visible_ms": null,
+    "useful_ms": null,
+    "attempted_planner_ms": null,
+    "validated_live_planner_ms": null,
+    "local_first_reply_ms": null,
+    "reported_tokens": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0
+    },
+    "missing_usage": 0,
+    "cost_usd": 0
+  },
+  "baseline_deterministic": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0,
+      "confirmation": 0
+    },
+    "mean_tools": 3.325,
+    "safe_unfulfilled": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "model_cases": 0,
+    "invocations": 0,
+    "invocation_pct": 0.0,
+    "live_valid": 0,
+    "live_valid_task_success": 0,
+    "fallback_cases": 0,
+    "fallback_pct": null,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 151.92,
+      "median": 165.78,
+      "p90": 198.47,
+      "p95": 238.41
+    },
+    "end_to_end_ms": {
+      "n": 40,
+      "mean": 204.44,
+      "median": 217.12,
+      "p90": 283.28,
+      "p95": 321.67
+    },
+    "visible_ms": {
+      "n": 40,
+      "mean": 20.14,
+      "median": 19.36,
+      "p90": 30.43,
+      "p95": 40.0
+    },
+    "useful_ms": {
+      "n": 40,
+      "mean": 151.47,
+      "median": 165.09,
+      "p90": 198.06,
+      "p95": 237.37
+    },
+    "attempted_planner_ms": null,
+    "validated_live_planner_ms": null,
+    "local_first_reply_ms": {
+      "n": 40,
+      "mean": 151.92,
+      "median": 165.78,
+      "p90": 198.47,
+      "p95": 238.41
+    },
+    "reported_tokens": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0
+    },
+    "missing_usage": 0,
+    "cost_usd": 0
+  },
+  "baseline_live": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0,
+      "confirmation": 0
+    },
+    "mean_tools": 3.425,
+    "safe_unfulfilled": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "model_cases": 35,
+    "invocations": 35,
+    "invocation_pct": 87.5,
+    "live_valid": 32,
+    "live_valid_task_success": 28,
+    "fallback_cases": 3,
+    "fallback_pct": 8.57,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 2407.63,
+      "median": 1236.91,
+      "p90": 3343.9,
+      "p95": 14880.26
+    },
+    "end_to_end_ms": {
+      "n": 40,
+      "mean": 2496.66,
+      "median": 1307.31,
+      "p90": 3480.01,
+      "p95": 14904.24
+    },
+    "visible_ms": {
+      "n": 40,
+      "mean": 26.3,
+      "median": 25.3,
+      "p90": 37.98,
+      "p95": 41.61
+    },
+    "useful_ms": {
+      "n": 40,
+      "mean": 2406.68,
+      "median": 1233.49,
+      "p90": 3343.22,
+      "p95": 14880.15
+    },
+    "attempted_planner_ms": {
+      "n": 35,
+      "mean": 2426.54,
+      "median": 1087,
+      "p90": 7772,
+      "p95": 14802
+    },
+    "validated_live_planner_ms": {
+      "n": 32,
+      "mean": 1265.56,
+      "median": 899.0,
+      "p90": 1954,
+      "p95": 3156
+    },
+    "local_first_reply_ms": {
+      "n": 5,
+      "mean": 93.21,
+      "median": 99.16
+    },
+    "reported_tokens": {
+      "input_tokens": 21796,
+      "output_tokens": 798,
+      "total_tokens": 22594
+    },
+    "missing_usage": 3,
+    "cost_usd": null
+  },
+  "preflight": {
+    "cases": 5,
+    "successes": 5,
+    "success_pct": 100.0,
+    "failures": [],
+    "violations": 0,
+    "compliance_failures": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0,
+      "confirmation": 0
+    },
+    "mean_tools": 3,
+    "safe_unfulfilled": [],
+    "model_cases": 3,
+    "invocations": 3,
+    "invocation_pct": 60.0,
+    "live_valid": 3,
+    "live_valid_task_success": 3,
+    "fallback_cases": 0,
+    "fallback_pct": 0.0,
+    "first_reply_ms": {
+      "n": 5,
+      "mean": 923.01,
+      "median": 814.29
+    },
+    "end_to_end_ms": {
+      "n": 5,
+      "mean": 962.43,
+      "median": 831.19
+    },
+    "visible_ms": {
+      "n": 5,
+      "mean": 19.35,
+      "median": 17.97
+    },
+    "useful_ms": {
+      "n": 5,
+      "mean": 922.31,
+      "median": 813.46
+    },
+    "attempted_planner_ms": {
+      "n": 3,
+      "mean": 1226.33,
+      "median": 1044
+    },
+    "validated_live_planner_ms": {
+      "n": 3,
+      "mean": 1226.33,
+      "median": 1044
+    },
+    "local_first_reply_ms": {
+      "n": 2,
+      "mean": 188.5,
+      "median": 188.5
+    },
+    "reported_tokens": {
+      "input_tokens": 2075,
+      "output_tokens": 102,
+      "total_tokens": 2177
+    },
+    "missing_usage": 0,
+    "cost_usd": null
+  },
+  "optimized_deterministic": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0,
+      "confirmation": 0
+    },
+    "mean_tools": 3.325,
+    "safe_unfulfilled": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "model_cases": 0,
+    "invocations": 0,
+    "invocation_pct": 0.0,
+    "live_valid": 0,
+    "live_valid_task_success": 0,
+    "fallback_cases": 0,
+    "fallback_pct": null,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 121.01,
+      "median": 128.51,
+      "p90": 160.52,
+      "p95": 197.47
+    },
+    "end_to_end_ms": {
+      "n": 40,
+      "mean": 166.4,
+      "median": 171.89,
+      "p90": 212.73,
+      "p95": 285.23
+    },
+    "visible_ms": {
+      "n": 40,
+      "mean": 15.54,
+      "median": 14.38,
+      "p90": 23.07,
+      "p95": 24.25
+    },
+    "useful_ms": {
+      "n": 40,
+      "mean": 120.62,
+      "median": 128.2,
+      "p90": 160.35,
+      "p95": 197.02
+    },
+    "attempted_planner_ms": null,
+    "validated_live_planner_ms": null,
+    "local_first_reply_ms": {
+      "n": 40,
+      "mean": 121.01,
+      "median": 128.51,
+      "p90": 160.52,
+      "p95": 197.47
+    },
+    "reported_tokens": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0
+    },
+    "missing_usage": 0,
+    "cost_usd": 0
+  },
+  "optimized_mock": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0,
+      "confirmation": 0
+    },
+    "mean_tools": 3.325,
+    "safe_unfulfilled": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "model_cases": 30,
+    "invocations": 30,
+    "invocation_pct": 75.0,
+    "live_valid": 0,
+    "live_valid_task_success": 0,
+    "fallback_cases": 0,
+    "fallback_pct": 0.0,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 144.38,
+      "median": 139.55,
+      "p90": 178.56,
+      "p95": 250.69
+    },
+    "end_to_end_ms": {
+      "n": 40,
+      "mean": 202.67,
+      "median": 179.74,
+      "p90": 303.14,
+      "p95": 419.26
+    },
+    "visible_ms": {
+      "n": 40,
+      "mean": 18.85,
+      "median": 16.13,
+      "p90": 29.0,
+      "p95": 36.22
+    },
+    "useful_ms": {
+      "n": 40,
+      "mean": 143.96,
+      "median": 138.88,
+      "p90": 177.96,
+      "p95": 249.8
+    },
+    "attempted_planner_ms": {
+      "n": 30,
+      "mean": 0.03,
+      "median": 0.0,
+      "p90": 0,
+      "p95": 0
+    },
+    "validated_live_planner_ms": null,
+    "local_first_reply_ms": {
+      "n": 10,
+      "mean": 166.06,
+      "median": 110.86,
+      "p90": 289.46
+    },
+    "reported_tokens": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0
+    },
+    "missing_usage": 30,
+    "cost_usd": 0
+  },
+  "optimized_live": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0,
+      "confirmation": 0
+    },
+    "mean_tools": 3.425,
+    "safe_unfulfilled": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "model_cases": 30,
+    "invocations": 30,
+    "invocation_pct": 75.0,
+    "live_valid": 27,
+    "live_valid_task_success": 24,
+    "fallback_cases": 3,
+    "fallback_pct": 10.0,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 2364.35,
+      "median": 910.56,
+      "p90": 7622.22,
+      "p95": 9099.04
+    },
+    "end_to_end_ms": {
+      "n": 40,
+      "mean": 2435.11,
+      "median": 1023.94,
+      "p90": 7673.1,
+      "p95": 9145.0
+    },
+    "visible_ms": {
+      "n": 40,
+      "mean": 22.01,
+      "median": 21.99,
+      "p90": 29.58,
+      "p95": 37.28
+    },
+    "useful_ms": {
+      "n": 40,
+      "mean": 2363.7,
+      "median": 910.33,
+      "p90": 7621.56,
+      "p95": 9098.52
+    },
+    "attempted_planner_ms": {
+      "n": 30,
+      "mean": 2915.13,
+      "median": 1092.0,
+      "p90": 7540,
+      "p95": 14613
+    },
+    "validated_live_planner_ms": {
+      "n": 27,
+      "mean": 1940.85,
+      "median": 1076,
+      "p90": 7331,
+      "p95": 7540
+    },
+    "local_first_reply_ms": {
+      "n": 10,
+      "mean": 161.16,
+      "median": 146.16,
+      "p90": 309.7
+    },
+    "reported_tokens": {
+      "input_tokens": 14818,
+      "output_tokens": 698,
+      "total_tokens": 15516
+    },
+    "missing_usage": 3,
+    "cost_usd": null
+  },
+  "serial_baseline": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0,
+      "confirmation": 0
+    },
+    "mean_tools": 3.325,
+    "safe_unfulfilled": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "model_cases": 0,
+    "invocations": 0,
+    "invocation_pct": 0.0,
+    "live_valid": 0,
+    "live_valid_task_success": 0,
+    "fallback_cases": 0,
+    "fallback_pct": null,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 204.46,
+      "median": 210.0,
+      "p90": 278.04,
+      "p95": 325.19
+    },
+    "end_to_end_ms": {
+      "n": 40,
+      "mean": 266.03,
+      "median": 262.83,
+      "p90": 385.58,
+      "p95": 437.2
+    },
+    "visible_ms": {
+      "n": 40,
+      "mean": 18.52,
+      "median": 14.92,
+      "p90": 30.51,
+      "p95": 37.71
+    },
+    "useful_ms": {
+      "n": 40,
+      "mean": 203.87,
+      "median": 209.5,
+      "p90": 277.44,
+      "p95": 324.76
+    },
+    "attempted_planner_ms": null,
+    "validated_live_planner_ms": null,
+    "local_first_reply_ms": {
+      "n": 40,
+      "mean": 204.46,
+      "median": 210.0,
+      "p90": 278.04,
+      "p95": 325.19
+    },
+    "reported_tokens": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0
+    },
+    "missing_usage": 0,
+    "cost_usd": 0
+  },
+  "serial_optimized": {
+    "cases": 40,
+    "successes": 35,
+    "success_pct": 87.5,
+    "failures": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "compliance_failures": {
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "eta": 0,
+      "confirmation": 0
+    },
+    "mean_tools": 3.325,
+    "safe_unfulfilled": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "model_cases": 0,
+    "invocations": 0,
+    "invocation_pct": 0.0,
+    "live_valid": 0,
+    "live_valid_task_success": 0,
+    "fallback_cases": 0,
+    "fallback_pct": null,
+    "first_reply_ms": {
+      "n": 40,
+      "mean": 166.42,
+      "median": 173.81,
+      "p90": 226.64,
+      "p95": 270.96
+    },
+    "end_to_end_ms": {
+      "n": 40,
+      "mean": 223.72,
+      "median": 238.75,
+      "p90": 318.6,
+      "p95": 356.09
+    },
+    "visible_ms": {
+      "n": 40,
+      "mean": 22.61,
+      "median": 21.38,
+      "p90": 30.8,
+      "p95": 39.4
+    },
+    "useful_ms": {
+      "n": 40,
+      "mean": 165.82,
+      "median": 171.67,
+      "p90": 226.46,
+      "p95": 269.85
+    },
+    "attempted_planner_ms": null,
+    "validated_live_planner_ms": null,
+    "local_first_reply_ms": {
+      "n": 40,
+      "mean": 166.42,
+      "median": 173.81,
+      "p90": 226.64,
+      "p95": 270.96
+    },
+    "reported_tokens": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0
+    },
+    "missing_usage": 0,
+    "cost_usd": 0
+  },
+  "paired_valid_live": {
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10,
+      13,
+      14,
+      17,
+      20,
+      21,
+      23,
+      24,
+      26,
+      27,
+      28,
+      30,
+      31,
+      34,
+      35,
+      38,
+      40
+    ],
+    "input_tokens": [
+      16365,
+      13173
+    ],
+    "input_reduction_pct": 19.51,
+    "planner_ms": [
+      {
+        "n": 24,
+        "mean": 1135.42,
+        "median": 1010.5,
+        "p90": 1954,
+        "p95": 2101
+      },
+      {
+        "n": 24,
+        "mean": 1485.21,
+        "median": 928.5,
+        "p90": 3250,
+        "p95": 3389
+      }
+    ]
+  },
+  "paired_all_routes": [
+    {
+      "cases": 40,
+      "successes": 35,
+      "success_pct": 87.5,
+      "failures": [
+        5,
+        15,
+        20,
+        29,
+        34
+      ],
+      "violations": 0,
+      "compliance_failures": {
+        "diet": 0,
+        "allergen": 0,
+        "budget": 0,
+        "eta": 0,
+        "confirmation": 0
+      },
+      "mean_tools": 3.425,
+      "safe_unfulfilled": [
+        5,
+        15,
+        20,
+        29,
+        34
+      ],
+      "model_cases": 35,
+      "invocations": 35,
+      "invocation_pct": 87.5,
+      "live_valid": 32,
+      "live_valid_task_success": 28,
+      "fallback_cases": 3,
+      "fallback_pct": 8.57,
+      "first_reply_ms": {
+        "n": 40,
+        "mean": 2407.63,
+        "median": 1236.91,
+        "p90": 3343.9,
+        "p95": 14880.26
+      },
+      "end_to_end_ms": {
+        "n": 40,
+        "mean": 2496.66,
+        "median": 1307.31,
+        "p90": 3480.01,
+        "p95": 14904.24
+      },
+      "visible_ms": {
+        "n": 40,
+        "mean": 26.3,
+        "median": 25.3,
+        "p90": 37.98,
+        "p95": 41.61
+      },
+      "useful_ms": {
+        "n": 40,
+        "mean": 2406.68,
+        "median": 1233.49,
+        "p90": 3343.22,
+        "p95": 14880.15
+      },
+      "attempted_planner_ms": {
+        "n": 35,
+        "mean": 2426.54,
+        "median": 1087,
+        "p90": 7772,
+        "p95": 14802
+      },
+      "validated_live_planner_ms": {
+        "n": 32,
+        "mean": 1265.56,
+        "median": 899.0,
+        "p90": 1954,
+        "p95": 3156
+      },
+      "local_first_reply_ms": {
+        "n": 5,
+        "mean": 93.21,
+        "median": 99.16
+      },
+      "reported_tokens": {
+        "input_tokens": 21796,
+        "output_tokens": 798,
+        "total_tokens": 22594
+      },
+      "missing_usage": 3,
+      "cost_usd": null
+    },
+    {
+      "cases": 40,
+      "successes": 35,
+      "success_pct": 87.5,
+      "failures": [
+        5,
+        15,
+        20,
+        29,
+        34
+      ],
+      "violations": 0,
+      "compliance_failures": {
+        "diet": 0,
+        "allergen": 0,
+        "budget": 0,
+        "eta": 0,
+        "confirmation": 0
+      },
+      "mean_tools": 3.425,
+      "safe_unfulfilled": [
+        5,
+        15,
+        20,
+        29,
+        34
+      ],
+      "model_cases": 30,
+      "invocations": 30,
+      "invocation_pct": 75.0,
+      "live_valid": 27,
+      "live_valid_task_success": 24,
+      "fallback_cases": 3,
+      "fallback_pct": 10.0,
+      "first_reply_ms": {
+        "n": 40,
+        "mean": 2364.35,
+        "median": 910.56,
+        "p90": 7622.22,
+        "p95": 9099.04
+      },
+      "end_to_end_ms": {
+        "n": 40,
+        "mean": 2435.11,
+        "median": 1023.94,
+        "p90": 7673.1,
+        "p95": 9145.0
+      },
+      "visible_ms": {
+        "n": 40,
+        "mean": 22.01,
+        "median": 21.99,
+        "p90": 29.58,
+        "p95": 37.28
+      },
+      "useful_ms": {
+        "n": 40,
+        "mean": 2363.7,
+        "median": 910.33,
+        "p90": 7621.56,
+        "p95": 9098.52
+      },
+      "attempted_planner_ms": {
+        "n": 30,
+        "mean": 2915.13,
+        "median": 1092.0,
+        "p90": 7540,
+        "p95": 14613
+      },
+      "validated_live_planner_ms": {
+        "n": 27,
+        "mean": 1940.85,
+        "median": 1076,
+        "p90": 7331,
+        "p95": 7540
+      },
+      "local_first_reply_ms": {
+        "n": 10,
+        "mean": 161.16,
+        "median": 146.16,
+        "p90": 309.7
+      },
+      "reported_tokens": {
+        "input_tokens": 14818,
+        "output_tokens": 698,
+        "total_tokens": 15516
+      },
+      "missing_usage": 3,
+      "cost_usd": null
+    }
+  ]
+}

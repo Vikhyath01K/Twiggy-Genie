@@ -266,7 +266,15 @@ async def respond(text, call, state, history, report=None, diet=None):
     if not bypass and re.fullmatch(r"(?:for )?(?:\d+|one|two|three|four|five|ten|teen|ek|do) (?:people|portions?)(?: please)?", t) and items:
         edit = True
         t = "make it " + t.removeprefix("for ")
-    if not (dietary_search or bypass or edit or usual or re.search(r"\bd\d{4}\b", t)):
+    # Only route complete, unambiguous commands locally. Leave qualifiers to Gemini.
+    direct_food = re.fullmatch(
+        r"(?:(?:order|add|get me) )?(?:(?:\d+|one|two|three|do|teen) )?"
+        r"(?:[a-z]+ ){0,3}[a-z]+(?: for (?:two|three|\d+))?", t
+    )
+    dish_phrase = re.sub(r"^(?:order|add|get me) | for (?:two|three|\d+)$", "", t)
+    dish_phrase = re.sub(r"^(?:\d+|one|two|three|do|teen) ", "", dish_phrase)
+    simple = direct_food and (dish_phrase in dish_names or set(dish_phrase.split()) <= foods)
+    if not (simple or dietary_search or bypass or edit or usual or re.search(r"\bd\d{4}\b", t)):
         proposal, hints = await plan(text, len(items), report)
         if proposal == "change_quantity" and portions(t) is None:
             proposal, hints = None, {}
