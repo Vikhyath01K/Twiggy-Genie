@@ -26,6 +26,9 @@ restaurants = seed("restaurants")
 for r in restaurants.values():
     del r["description"]
 dishes = seed("dishes")
+by_restaurant = {key: [] for key in restaurants}
+for dish in dishes.values():
+    by_restaurant[dish["restaurant_id"]].append(dish)
 centers = {
     "Bengaluru": (12.9716, 77.5946),
     "Delhi": (28.6139, 77.209),
@@ -234,8 +237,8 @@ def menu(p, r):
     km, t = travel(p, r)
     ds = [
         Dish(**d, eta_minutes=d["prep_minutes"] + t)
-        for d in dishes.values()
-        if d["restaurant_id"] == r["id"] and safe(d, p.diet, p.allergens)
+        for d in by_restaurant[r["id"]]
+        if safe(d, p.diet, p.allergens)
     ]
     return Restaurant(
         **r,
@@ -336,18 +339,24 @@ def view_cart() -> Cart:
 def add_to_cart(
     dish_id: str,
     quantity: int = 1,
-    action: Literal["add", "set", "swap"] = "add",
+    action: Literal["add", "set", "swap", "clear"] = "add",
     replace_id: str | None = None,
+    expected_cart: dict[str, int] | None = None,
+    max_total: int | None = None,
 ) -> Cart:
-    """Add units, set absolute quantity (zero removes), or swap replace_id for dish_id atomically. Check total against budget."""
+    """Add units, set quantity (zero removes), swap replace_id or clear with expected_cart. Optional max_total bounds the atomic write."""
     with transaction() as db:
         row = user(db)
         items = json.loads(row["cart"])
+        require(expected_cart is None or items == expected_cart, "Cart changed. Please review it.")
         require(dish_id in dishes and 0 <= quantity <= 99, "Invalid item or quantity")
         if action == "swap":
             require(replace_id in items and quantity, "Missing item to swap")
             del items[replace_id]
-        if action == "set" and not quantity:
+        if action == "clear":
+            require(expected_cart is not None, "Review cart before clearing")
+            items.clear()
+        elif action == "set" and not quantity:
             items.pop(dish_id, None)
         else:
             require(quantity > 0, "Use set to remove")
@@ -355,6 +364,7 @@ def add_to_cart(
                 0 if action == "set" else items.get(dish_id, 0)
             )
         cart = snapshot(row, items)
+        require(max_total is None or cart.total <= max_total, "Total exceeds limit")
         db.execute(
             "update users set cart=?,ticket=NULL,chat=? where id=?",
             (json.dumps(items), "{}", uid.get()),

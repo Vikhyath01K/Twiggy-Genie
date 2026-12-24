@@ -15,12 +15,26 @@ venv/
 *.db*
 *.sqlite
 *.sqlite3
+*.sqlite-*
+*.sqlite3-*
 
 # Environment variables and secrets
 .env*
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+.secrets/
+secrets/
+credentials*.json
+service-account*.json
+secrets.json
+token.json
+token.txt
+bearer_token*
+gemini_api_key*
+api_key.txt
 
 # Development tools
 .codex/
@@ -30,6 +44,12 @@ venv/
 
 # Logs
 *.log
+*.log.*
+*.tmp
+.coverage*
+htmlcov/
+test-results/
+unit.xml
 
 # Operating system
 .DS_Store

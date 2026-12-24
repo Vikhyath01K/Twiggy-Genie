@@ -3,7 +3,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DB=/data/twiggy.db
 WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --system --uid 10001 genie && mkdir /data && chown genie /data
-COPY commerce.py app.py agent.py index.html ./
+COPY commerce.py app.py agent.py planner.py index.html ./
 COPY twiggy_genie_v1/*.json ./twiggy_genie_v1/
 USER genie
 EXPOSE 8000

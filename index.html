@@ -659,7 +659,13 @@
         let res = await api("chat", { text }, "POST", true);
         await lines(res, (line) => {
           let e = JSON.parse(line);
-          if (e.tool) {
+          if (e.planner) {
+            const p = e.planner;
+            const trace = node($("feed"), "details", "", "trace");
+            const title = p.decision === "fallback" ? "Local fallback" : "Gemini proposed " + p.decision.replaceAll("_", " ");
+            node(trace, "summary", title + " · " + p.latency_ms + " ms");
+            node(trace, "div", JSON.stringify(p));
+          } else if (e.tool) {
             let trace = node($("feed"), "details", "", "trace");
             node(trace, "summary", "↳ " + e.tool.replaceAll("_", " "));
             node(trace, "div", JSON.stringify(e.args));

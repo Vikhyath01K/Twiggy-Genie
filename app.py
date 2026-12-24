@@ -18,7 +18,8 @@ from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 import commerce as c
-from agent import respond
+from agent import respond, BYPASS
+import planner
 
 hosts = ["localhost:*", "127.0.0.1:*", "testserver"] + os.getenv(
     "PUBLIC_HOST", ""
@@ -42,7 +43,10 @@ remote = server.streamable_http_app()
 @asynccontextmanager
 async def lifespan(app):
     async with server.session_manager.run():
-        yield
+        try:
+            yield
+        finally:
+            await planner.close_client()
 
 
 app = FastAPI(lifespan=lifespan)
@@ -64,7 +68,7 @@ class Authenticate:
         ]:
             return await self.app(scope, receive, send)
         auth = Request(scope).headers.get("authorization", "")
-        ident = c.identify(auth[7:]) if auth.lower().startswith("bearer ") else None
+        ident = await asyncio.to_thread(c.identify, auth[7:]) if auth.lower().startswith("bearer ") else None
         if not ident:
             return await JSONResponse(
                 {"detail": "Bearer token required"},
@@ -228,7 +232,22 @@ class Message(BaseModel):
 locks = [asyncio.Lock() for _ in range(128)]
 
 
+def context(text):
+    with c.transaction() as db:
+        if BYPASS.search(text.lower()):
+            db.execute("update users set ticket=NULL where id=?", (c.uid.get(),))
+        row = c.user(db)
+        return json.loads(row["chat"]), json.loads(row["profile"])["diet"]
+
+
+def persist(state):
+    with c.transaction() as db:
+        db.execute("update users set chat=? where id=?", (json.dumps(state), c.uid.get()))
+
+
 async def run(text, auth, q):
+    started = time.perf_counter()
+    mcp_ms = 0.0
     async with locks[c.uid.get() % 128]:
         try:
             async with (
@@ -254,33 +273,40 @@ async def run(text, auth, q):
                             },
                         }
                     )
+                    nonlocal mcp_ms
+                    before = time.perf_counter()
                     result = await session.call_tool(name, args)
+                    mcp_ms += 1000 * (time.perf_counter() - before)
                     if result.isError:
                         raise ValueError(result.content[0].text)
                     obj = result.structuredContent
                     return obj.get("result", obj)
 
-                with c.transaction() as db:
-                    state = json.loads(c.user(db)["chat"])
+                state, diet = await asyncio.to_thread(context, text)
+                history = []
+                if any(word in text.lower() for word in ("usual", "reorder", "cancel", "track", "status", "where is")):
+                    history = [o.model_dump() for o in await asyncio.to_thread(orders)]
                 try:
                     reply = await respond(
-                        text, call, state, [o.model_dump() for o in orders()]
+                        text,
+                        call,
+                        state,
+                        history,
+                        diet=diet,
+                        report=q.put,
                     )
                 except ValueError as e:
                     state.clear()
                     reply = "Could not complete that step. " + str(e).split(": ")[-1]
-                with c.transaction() as db:
-                    db.execute(
-                        "update users set chat=? where id=?",
-                        (json.dumps(state), c.uid.get()),
-                    )
-                for word in reply.split(" "):
-                    await q.put({"delta": word + " "})
-                    await asyncio.sleep(0.008)
+                await asyncio.to_thread(persist, state)
+                await q.put({"delta": reply + " ", "metrics": {
+                    "mcp_ms": round(mcp_ms, 2),
+                    "elapsed_ms": round(1000 * (time.perf_counter()-started), 2)
+                }})
         except Exception:
             import logging
 
-            logging.exception("Chat failure")
+            logging.error("Chat failure")
             await q.put(
                 {"delta": "Service unavailable. Check your cart before retrying."}
             )

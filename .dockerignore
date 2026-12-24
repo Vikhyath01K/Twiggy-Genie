@@ -1,6 +1,7 @@
 *
 !app.py
 !agent.py
+!planner.py
 !commerce.py
 !index.html
 !requirements.txt
