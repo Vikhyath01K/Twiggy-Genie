@@ -26,6 +26,9 @@ restaurants = seed("restaurants")
 for r in restaurants.values():
     del r["description"]
 dishes = seed("dishes")
+by_restaurant = {key: [] for key in restaurants}
+for dish in dishes.values():
+    by_restaurant[dish["restaurant_id"]].append(dish)
 centers = {
     "Bengaluru": (12.9716, 77.5946),
     "Delhi": (28.6139, 77.209),
@@ -234,8 +237,8 @@ def menu(p, r):
     km, t = travel(p, r)
     ds = [
         Dish(**d, eta_minutes=d["prep_minutes"] + t)
-        for d in dishes.values()
-        if d["restaurant_id"] == r["id"] and safe(d, p.diet, p.allergens)
+        for d in by_restaurant[r["id"]]
+        if safe(d, p.diet, p.allergens)
     ]
     return Restaurant(
         **r,
@@ -273,20 +276,23 @@ def search_restaurants(
             continue
         if r["rating"] < min_rating:
             continue
-        m = menu(p, r)
-        m.dishes = [
-            d
-            for d in m.dishes
-            if (not veg or d.veg_type == "veg")
-            and safe(d.model_dump(), diet or p.diet, avoid)
-            and min_spice <= d.spice_level <= max_spice
-            and (max_price is None or d.price <= max_price)
-            and (max_eta_minutes is None or d.eta_minutes <= max_eta_minutes)
-            and query.lower() in f"{m.name} {m.id} {m.cuisine} {d.name}".lower()
-        ]
-        if m.dishes:
-            m.eta_minutes = min(d.eta_minutes for d in m.dishes)
-            result.append(m)
+        km, minutes = travel(p, r)
+        matches = []
+        for d in by_restaurant[r["id"]]:
+            eta = d["prep_minutes"] + minutes
+            if (
+                (max_price is None or d["price"] <= max_price)
+                and (max_eta_minutes is None or eta <= max_eta_minutes)
+                and min_spice <= d["spice_level"] <= max_spice
+                and (not veg or d["veg_type"] == "veg")
+                and safe(d, p.diet, p.allergens)
+                and safe(d, diet or p.diet, avoid)
+                and query.lower() in f"{r['name']} {r['id']} {r['cuisine']} {d['name']}".lower()
+            ):
+                matches.append(Dish(**d, eta_minutes=eta))
+        if matches:
+            result.append(Restaurant(**r, distance_km=km, travel_minutes=minutes,
+                                     eta_minutes=min(d.eta_minutes for d in matches), dishes=matches))
     return Search(restaurants=sorted(result, key=lambda x: -x.rating))
 
 
@@ -336,18 +342,24 @@ def view_cart() -> Cart:
 def add_to_cart(
     dish_id: str,
     quantity: int = 1,
-    action: Literal["add", "set", "swap"] = "add",
+    action: Literal["add", "set", "swap", "clear"] = "add",
     replace_id: str | None = None,
+    expected_cart: dict[str, int] | None = None,
+    max_total: int | None = None,
 ) -> Cart:
-    """Add units, set absolute quantity (zero removes), or swap replace_id for dish_id atomically. Check total against budget."""
+    """Add units, set quantity (zero removes), swap replace_id or clear with expected_cart. Optional max_total bounds the atomic write."""
     with transaction() as db:
         row = user(db)
         items = json.loads(row["cart"])
+        require(expected_cart is None or items == expected_cart, "Cart changed. Please review it.")
         require(dish_id in dishes and 0 <= quantity <= 99, "Invalid item or quantity")
         if action == "swap":
             require(replace_id in items and quantity, "Missing item to swap")
             del items[replace_id]
-        if action == "set" and not quantity:
+        if action == "clear":
+            require(expected_cart is not None, "Review cart before clearing")
+            items.clear()
+        elif action == "set" and not quantity:
             items.pop(dish_id, None)
         else:
             require(quantity > 0, "Use set to remove")
@@ -355,6 +367,7 @@ def add_to_cart(
                 0 if action == "set" else items.get(dish_id, 0)
             )
         cart = snapshot(row, items)
+        require(max_total is None or cart.total <= max_total, "Total exceeds limit")
         db.execute(
             "update users set cart=?,ticket=NULL,chat=? where id=?",
             (json.dumps(items), "{}", uid.get()),

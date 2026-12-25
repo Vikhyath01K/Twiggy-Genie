@@ -25,19 +25,26 @@ def orders():
     return client.get("/api/orders").raise_for_status().json()
 
 
-def chat(text, trace):
+def chat(text, trace, metrics=None):
     response = client.post("/api/chat", json={"text": text}).raise_for_status()
     events = [json.loads(x) for x in response.text.splitlines()]
-    trace.extend(e["tool"] for e in events if "tool" in e)
+    if metrics is not None:
+        metrics.update(next((e["metrics"] for e in events if "metrics" in e), {}))
+    trace.extend(
+        e["tool"] if "tool" in e else e["planner"]
+        for e in events
+        if "tool" in e or "planner" in e
+    )
     return "".join(e.get("delta", "") for e in events)
 
 
-def run(case):
+def run(case, chat=chat, observe=None):
     p, e = case["profile"], case["expect"]
     trace = []
     client.headers["Authorization"] = "Bearer " + post("eval/token", **p)["token"]
     start = time.perf_counter()
-    reply = chat(case["text"], trace)
+    metrics = {}
+    reply = chat(case["text"], trace, metrics)
     elapsed = time.perf_counter() - start
     cart = post("view_cart")
     items = cart["items"]
@@ -101,11 +108,15 @@ def run(case):
             and final[0]["items"] == items
             and final[0]["total"] == cart["total"]
         )
+    if observe:
+        observe(cart, orders())
     return dict(
         id=case["id"],
         success=bool(ok and not violations),
         violations=violations,
-        tools=len(trace),
+        tools=sum(isinstance(t, str) for t in trace),
+        planner=[t for t in trace if isinstance(t, dict)],
+        metrics=metrics,
         first_reply_ms=round(elapsed * 1000),
         reply=reply.strip(),
     )
@@ -113,6 +124,8 @@ def run(case):
 
 if __name__ == "__main__":
     results = [run(i) for i in data]
+    plans = [p for case in results for p in case["planner"]]
+    attempted = [p for p in plans if p["attempted"]]
     summary = {
         "successes": sum(i["success"] for i in results),
         "cases": len(results),
@@ -120,10 +133,24 @@ if __name__ == "__main__":
         "violations": sum(len(i["violations"]) for i in results),
         "mean_tools": statistics.mean(i["tools"] for i in results),
         "mean_first_reply_ms": statistics.mean(i["first_reply_ms"] for i in results),
-        "model_cost_usd": 0,
+        "model_attempts": len(attempted),
+        "fallbacks": sum(p["decision"] == "fallback" for p in plans),
+        "reported_tokens": sum(p.get("total_tokens") or 0 for p in attempted),
+        "model_cost_usd": None if attempted else 0,
     }
+    for label, values in (
+        ("first_reply_ms", [i["first_reply_ms"] for i in results]),
+        ("mcp_ms", [i["metrics"]["mcp_ms"] for i in results if "mcp_ms" in i["metrics"]]),
+        ("planner_ms", [p["latency_ms"] for p in attempted]),
+    ):
+        if len(values) >= 20:
+            summary[label] = {
+                "p50": statistics.median(values),
+                "p95": sorted(values)[(95 * len(values) + 99) // 100 - 1],
+            }
     print(summary)
-    Path("results.json").write_text(
+    output = "results-gemini.json" if plans else "results.json"
+    Path(os.getenv("EVAL_OUTPUT", output)).write_text(
         json.dumps(
             dict(summary=summary, cases=results),
             ensure_ascii=False,

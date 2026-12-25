@@ -1,0 +1,550 @@
+{
+  "summary": {
+    "successes": 35,
+    "cases": 40,
+    "failed_ids": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "violations": 0,
+    "mean_tools": 3.325,
+    "mean_first_reply_ms": 166.4,
+    "model_attempts": 0,
+    "fallbacks": 0,
+    "reported_tokens": 0,
+    "model_cost_usd": 0,
+    "first_reply_ms": {
+      "p50": 169.5,
+      "p95": 250
+    },
+    "mcp_ms": {
+      "p50": 144.48000000000002,
+      "p95": 233.3
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 123.03,
+        "elapsed_ms": 142.16
+      },
+      "first_reply_ms": 147,
+      "reply": "1 × Mysore Masala Dosa (Regular) (₹272 each, spice 4/5) from Sweet Corner 85 · ₹272 · 18 min to City centre, Bengaluru. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 150.04,
+        "elapsed_ms": 164.17
+      },
+      "first_reply_ms": 169,
+      "reply": "1 × Sprouts Chaat (Special) (₹483 each, spice 2/5) from Tadka Co 86 · ₹483 · 28 min to City centre, Mumbai. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 148.48,
+        "elapsed_ms": 170.42
+      },
+      "first_reply_ms": 175,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Medu Vada (Special) costs ₹341 and arrives in 21 min. Review this option?"
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "tools": 1,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 47.89,
+        "elapsed_ms": 56.82
+      },
+      "first_reply_ms": 62,
+      "reply": "What sounds good today — a cuisine, a dish or a budget?"
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 128.59,
+        "elapsed_ms": 158.93
+      },
+      "first_reply_ms": 163,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 10 × Chilli Paneer (Regular) costs ₹3410 and arrives in 14 min. Review this option?"
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "tools": 1,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 36.22,
+        "elapsed_ms": 44.0
+      },
+      "first_reply_ms": 48,
+      "reply": "I couldn’t identify that restaurant here. Which local restaurant should I use?"
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 156.3,
+        "elapsed_ms": 169.98
+      },
+      "first_reply_ms": 174,
+      "reply": "1 × Dabeli (Large) (₹92 each, spice 2/5) from Urban Junction 109 · ₹92 · 19 min to City centre, Bengaluru. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 248.55,
+        "elapsed_ms": 264.37
+      },
+      "first_reply_ms": 268,
+      "reply": "2 × Hyderabadi Chicken Biryani (₹231 each, spice 4/5) from Masala Cafe 68 · ₹462 · 37 min to City centre, Mumbai. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 133.8,
+        "elapsed_ms": 148.34
+      },
+      "first_reply_ms": 152,
+      "reply": "1 × Millet Khichdi (Special) (₹270 each, spice 1/5) from Tadka Co 57 · ₹270 · 28 min to City centre, Delhi. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "tools": 3,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 145.86,
+        "elapsed_ms": 163.95
+      },
+      "first_reply_ms": 168,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Veg Dum Biryani (Combo) costs ₹286 and arrives in 23 min. Review this option?"
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "tools": 1,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 41.19,
+        "elapsed_ms": 48.92
+      },
+      "first_reply_ms": 54,
+      "reply": "Which dish would you like to change?"
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 163.08,
+        "elapsed_ms": 199.61
+      },
+      "first_reply_ms": 206,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Lemon Rice (Combo) costs ₹272 and arrives in 24 min. Review this option?"
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 116.49,
+        "elapsed_ms": 134.93
+      },
+      "first_reply_ms": 139,
+      "reply": "1 × Gulab Jamun (Regular) (₹148 each, spice 1/5) from Dosa Junction 7 · ₹148 · 22 min to City centre, Bengaluru. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 193.33,
+        "elapsed_ms": 216.76
+      },
+      "first_reply_ms": 221,
+      "reply": "1 × Dabeli (₹204 each, spice 3/5) from Spice Point 50 · ₹204 · 28 min to City centre, Mumbai. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 149.59,
+        "elapsed_ms": 237.95
+      },
+      "first_reply_ms": 242,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 2 × Chicken Kathi Roll costs ₹342 and arrives in 22 min. Review this option?"
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 144.99,
+        "elapsed_ms": 171.01
+      },
+      "first_reply_ms": 176,
+      "reply": "1 × Millet Khichdi (₹322 each, spice 1/5) from Spice House 94 · ₹322 · 38 min to City centre, Hyderabad. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "tools": 3,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 152.89,
+        "elapsed_ms": 188.75
+      },
+      "first_reply_ms": 193,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Idli Sambar (Regular) costs ₹286 and arrives in 22 min. Review this option?"
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "tools": 1,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 50.17,
+        "elapsed_ms": 71.55
+      },
+      "first_reply_ms": 76,
+      "reply": "Which dish would you like to change?"
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 142.42,
+        "elapsed_ms": 155.4
+      },
+      "first_reply_ms": 160,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Schezwan Fried Rice (Regular) costs ₹272 and arrives in 39 min. Review this option?"
+    },
+    {
+      "id": 20,
+      "success": false,
+      "violations": [],
+      "tools": 4,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 132.85,
+        "elapsed_ms": 147.39
+      },
+      "first_reply_ms": 151,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Pani Puri costs ₹136 and arrives in 30 min. Review this option?"
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 190.62,
+        "elapsed_ms": 203.72
+      },
+      "first_reply_ms": 208,
+      "reply": "1 × Pani Puri (₹143 each, spice 2/5) from Dragon Kitchen 69 · ₹143 · 19 min to City centre, Delhi. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 216.2,
+        "elapsed_ms": 235.68
+      },
+      "first_reply_ms": 241,
+      "reply": "2 × Hyderabadi Chicken Biryani (Large) (₹228 each, spice 4/5) from Masala Point 100 · ₹456 · 26 min to City centre, Hyderabad. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 143.97,
+        "elapsed_ms": 164.47
+      },
+      "first_reply_ms": 174,
+      "reply": "1 × Idli Sambar (Regular) (₹286 each, spice 2/5) from Tadka Junction 29 · ₹286 · 22 min to City centre, Pune. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "tools": 3,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 369.3,
+        "elapsed_ms": 431.2
+      },
+      "first_reply_ms": 458,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Medu Vada (Special) costs ₹341 and arrives in 21 min. Review this option?"
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "tools": 1,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 38.86,
+        "elapsed_ms": 46.93
+      },
+      "first_reply_ms": 52,
+      "reply": "Which dish would you like to change?"
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 141.32,
+        "elapsed_ms": 165.51
+      },
+      "first_reply_ms": 170,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Schezwan Fried Rice (Regular) costs ₹286 and arrives in 41 min. Review this option?"
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 125.39,
+        "elapsed_ms": 138.24
+      },
+      "first_reply_ms": 142,
+      "reply": "1 × Gulab Jamun (Large) (₹126 each, spice 1/5) from Sweet Co 111 · ₹126 · 35 min to City centre, Delhi. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 142.21,
+        "elapsed_ms": 165.34
+      },
+      "first_reply_ms": 169,
+      "reply": "1 × Veg Dum Biryani (Combo) (₹286 each, spice 4/5) from Masala Point 100 · ₹286 · 23 min to City centre, Hyderabad. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 29,
+      "success": false,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 166.45,
+        "elapsed_ms": 180.78
+      },
+      "first_reply_ms": 187,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 2 × Chicken Kathi Roll costs ₹272 and arrives in 28 min. Review this option?"
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 150.31,
+        "elapsed_ms": 165.32
+      },
+      "first_reply_ms": 170,
+      "reply": "1 × Medu Vada (Special) (₹341 each, spice 2/5) from Tiffin Junction 90 · ₹341 · 21 min to City centre, Chennai. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violations": [],
+      "tools": 3,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 147.51,
+        "elapsed_ms": 163.91
+      },
+      "first_reply_ms": 170,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Dabeli (Large) costs ₹92 and arrives in 19 min. Review this option?"
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violations": [],
+      "tools": 1,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 31.5,
+        "elapsed_ms": 44.14
+      },
+      "first_reply_ms": 49,
+      "reply": "Which dish would you like to change?"
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 154.08,
+        "elapsed_ms": 168.34
+      },
+      "first_reply_ms": 173,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Schezwan Fried Rice (Combo) costs ₹272 and arrives in 25 min. Review this option?"
+    },
+    {
+      "id": 34,
+      "success": false,
+      "violations": [],
+      "tools": 4,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 130.11,
+        "elapsed_ms": 141.18
+      },
+      "first_reply_ms": 146,
+      "reply": "No matching open option fits your preferences and limits. Nothing added. Would you like another dish?"
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 154.27,
+        "elapsed_ms": 183.46
+      },
+      "first_reply_ms": 188,
+      "reply": "1 × Idli Sambar (Regular) (₹286 each, spice 2/5) from Tadka Junction 29 · ₹286 · 22 min to City centre, Pune. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 233.3,
+        "elapsed_ms": 245.45
+      },
+      "first_reply_ms": 250,
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) (₹228 each, spice 4/5) from Sweet Kitchen 36 · ₹456 · 49 min to City centre, Chennai. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violations": [],
+      "tools": 5,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 126.95,
+        "elapsed_ms": 146.58
+      },
+      "first_reply_ms": 152,
+      "reply": "1 × Medu Vada (₹341 each, spice 1/5) from Sweet Corner 85 · ₹341 · 21 min to City centre, Bengaluru. Place this order? Reply yes to confirm."
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violations": [],
+      "tools": 3,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 142.33,
+        "elapsed_ms": 154.77
+      },
+      "first_reply_ms": 159,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Dabeli costs ₹204 and arrives in 28 min. Review this option?"
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violations": [],
+      "tools": 1,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 50.08,
+        "elapsed_ms": 60.2
+      },
+      "first_reply_ms": 65,
+      "reply": "Which dish would you like to change?"
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violations": [],
+      "tools": 2,
+      "planner": [],
+      "metrics": {
+        "mcp_ms": 154.64,
+        "elapsed_ms": 184.1
+      },
+      "first_reply_ms": 189,
+      "reply": "Nothing added. The requested dish or cuisine is unavailable within your limits. Would a different dish work? 1 × Lemon Rice (Combo) costs ₹228 and arrives in 44 min. Review this option?"
+    }
+  ]
+}

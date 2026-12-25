@@ -1,5 +1,7 @@
 import asyncio
 import hashlib
+from functools import lru_cache
+from jsonschema.validators import validator_for
 import inspect
 import json
 import os
@@ -18,7 +20,8 @@ from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 import commerce as c
-from agent import respond
+from agent import respond, BYPASS
+import planner
 
 hosts = ["localhost:*", "127.0.0.1:*", "testserver"] + os.getenv(
     "PUBLIC_HOST", ""
@@ -42,7 +45,10 @@ remote = server.streamable_http_app()
 @asynccontextmanager
 async def lifespan(app):
     async with server.session_manager.run():
-        yield
+        try:
+            yield
+        finally:
+            await planner.close_client()
 
 
 app = FastAPI(lifespan=lifespan)
@@ -64,7 +70,7 @@ class Authenticate:
         ]:
             return await self.app(scope, receive, send)
         auth = Request(scope).headers.get("authorization", "")
-        ident = c.identify(auth[7:]) if auth.lower().startswith("bearer ") else None
+        ident = await asyncio.to_thread(c.identify, auth[7:]) if auth.lower().startswith("bearer ") else None
         if not ident:
             return await JSONResponse(
                 {"detail": "Bearer token required"},
@@ -228,7 +234,43 @@ class Message(BaseModel):
 locks = [asyncio.Lock() for _ in range(128)]
 
 
+def context(text):
+    with c.transaction() as db:
+        if BYPASS.search(text.lower()):
+            db.execute("update users set ticket=NULL where id=?", (c.uid.get(),))
+        row = c.user(db)
+        return json.loads(row["chat"]), json.loads(row["profile"])["diet"]
+
+
+def persist(state):
+    with c.transaction() as db:
+        db.execute("update users set chat=? where id=?", (json.dumps(state), c.uid.get()))
+
+
+@lru_cache(maxsize=16)
+def compiled_validator(schema_json):
+    schema = json.loads(schema_json)
+    cls = validator_for(schema)
+    cls.check_schema(schema)
+    return cls(schema)
+
+
+class LocalSession(ClientSession):
+    """Pinned MCP 1.29 hook. Cache only checked schemas, never response data."""
+
+    async def _validate_tool_result(self, name, result):
+        if name not in self._tool_output_schemas:
+            await self.list_tools()
+        schema = self._tool_output_schemas.get(name)
+        if schema is None or result.structuredContent is None:
+            raise RuntimeError("Missing MCP schema or structured result")
+        compiled_validator(json.dumps(schema, sort_keys=True)).validate(result.structuredContent)
+
+
 async def run(text, auth, q):
+    started = time.perf_counter()
+    mcp_ms = 0.0
+    timings = []
     async with locks[c.uid.get() % 128]:
         try:
             async with (
@@ -241,51 +283,247 @@ async def run(text, auth, q):
                     write,
                     _,
                 ),
-                ClientSession(read, write) as session,
+                LocalSession(read, write) as session,
             ):
                 await session.initialize()
 
+                latest_preview = None
+                latest_reconfirmation = None
+                searched_dishes = {}
+
                 async def call(name, **args):
+                    nonlocal latest_preview, latest_reconfirmation
                     await q.put(
                         {
                             "tool": name,
+                            "phase": {"search_restaurants": "Searching the menu",
+                                      "add_to_cart": "Validating your cart",
+                                      "preview_order": "Preparing your preview"}.get(name),
                             "args": {
                                 k: v for k, v in args.items() if k != "confirmation_id"
                             },
                         }
                     )
+                    nonlocal mcp_ms
+                    before = time.perf_counter()
                     result = await session.call_tool(name, args)
+                    duration = 1000 * (time.perf_counter() - before)
+                    timings.append(dict(tool=name, ms=round(duration, 3)))
+                    mcp_ms += duration
                     if result.isError:
                         raise ValueError(result.content[0].text)
                     obj = result.structuredContent
-                    return obj.get("result", obj)
+                    payload = obj.get("result", obj)
 
-                with c.transaction() as db:
-                    state = json.loads(c.user(db)["chat"])
+                    if name == "place_order":
+                        latest_reconfirmation = (
+                            payload
+                            if payload.get("requires_reconfirmation")
+                            else None
+                        )
+
+                    elif name in (
+                        "add_to_cart",
+                        "preview_order",
+                        "cancel_order",
+                    ):
+                        latest_reconfirmation = None
+
+                    if name == "search_restaurants":
+                        for restaurant in payload.get(
+                            "restaurants", []
+                        ):
+                            for dish in restaurant.get("dishes", []):
+                                key = (
+                                    dish["id"],
+                                    dish["price"],
+                                    dish["eta_minutes"],
+                                )
+                                searched_dishes[key] = dish
+
+                    if name == "preview_order":
+                        latest_preview = payload
+
+                    elif name in (
+                        "add_to_cart",
+                        "place_order",
+                        "cancel_order",
+                    ):
+                        latest_preview = None
+
+                    return payload
+
+                state, diet = await asyncio.to_thread(context, text)
+                history = []
+                if any(word in text.lower() for word in ("usual", "reorder", "cancel", "track", "status", "where is")):
+                    history = [o.model_dump() for o in await asyncio.to_thread(orders)]
                 try:
                     reply = await respond(
-                        text, call, state, [o.model_dump() for o in orders()]
+                        text,
+                        call,
+                        state,
+                        history,
+                        diet=diet,
+                        report=q.put,
                     )
                 except ValueError as e:
                     state.clear()
                     reply = "Could not complete that step. " + str(e).split(": ")[-1]
-                with c.transaction() as db:
-                    db.execute(
-                        "update users set chat=? where id=?",
-                        (json.dumps(state), c.uid.get()),
-                    )
-                for word in reply.split(" "):
-                    await q.put({"delta": word + " "})
-                    await asyncio.sleep(0.008)
+                await asyncio.to_thread(persist, state)
+
+                # A successful tool call alone is not consent.
+                # The agent must retain the validated preview ticket.
+                if (
+                    latest_preview is not None
+                    and state.get("ticket")
+                    and state["ticket"] ==
+                        latest_preview.get("confirmation_id")
+                ):
+                    await q.put({
+                        "presentation": public_preview(latest_preview)
+                    })
+                if (
+                    latest_reconfirmation is not None
+                    and state.get("ticket")
+                    and state["ticket"] ==
+                        latest_reconfirmation.get("confirmation_id")
+                ):
+                    await q.put({
+                        "presentation": public_reconfirmation(
+                            latest_reconfirmation
+                        )
+                    })
+
+                alternative = public_alternative(
+                    state.get("pending"),
+                    searched_dishes,
+                )
+
+                if alternative is not None and not state.get("ticket"):
+                    await q.put({
+                        "presentation": alternative
+                    })
+
+                await q.put({"delta": reply + " ", "metrics": {
+                    "mcp_ms": round(mcp_ms, 2), "calls": timings,
+                    "elapsed_ms": round(1000 * (time.perf_counter()-started), 2)
+                }})
         except Exception:
             import logging
 
-            logging.exception("Chat failure")
+            logging.error("Chat failure")
             await q.put(
                 {"delta": "Service unavailable. Check your cart before retrying."}
             )
         finally:
             await q.put(None)
+
+
+
+
+def public_reconfirmation(result):
+    """Expose approval details without confirmation credentials."""
+
+    return {
+        "type": "order_reconfirmation",
+        "total": result["total"],
+        "message": result["message"],
+        "requires_reconfirmation": True,
+    }
+
+
+def public_preview(preview):
+    """Project validated preview data without internal credentials."""
+
+    dish_fields = (
+        "id",
+        "name",
+        "veg_type",
+        "jain_friendly",
+        "spice_level",
+        "allergens",
+        "price",
+        "rating",
+        "eta_minutes",
+        "quantity",
+    )
+
+    cart_fields = (
+        "restaurant",
+        "address",
+        "expires_at",
+        "total",
+        "budget",
+        "eta_minutes",
+        "over_budget",
+        "high_value",
+    )
+
+    return {
+        "type": "order_preview",
+        **{
+            key: preview[key]
+            for key in cart_fields
+        },
+        "items": [
+            {
+                key: item[key]
+                for key in dish_fields
+            }
+            for item in preview["items"]
+        ],
+    }
+
+
+
+def public_alternative(pending, dishes):
+    """Expose only the selected alternative's public metadata."""
+
+    if not isinstance(pending, dict):
+        return None
+
+    change = pending.get("change")
+
+    if change not in (
+        "dish", "replace", "max_eta_minutes", "max_price"
+    ):
+        return None
+
+    key = (
+        pending.get("id"),
+        pending.get("price"),
+        pending.get("eta"),
+    )
+
+    dish = dishes.get(key)
+
+    if dish is None:
+        return None
+
+    fields = (
+        "id", "name", "veg_type", "jain_friendly",
+        "spice_level", "allergens", "price",
+        "rating", "eta_minutes",
+    )
+
+    item = {
+        field: dish[field]
+        for field in fields
+    }
+
+    item["quantity"] = pending["qty"]
+
+    return {
+        "type": "alternative_offer",
+        "change": change,
+        "item": item,
+        "subtotal": item["price"] * item["quantity"],
+        "proposed_limit": pending.get("cap"),
+        "eta_minutes": item["eta_minutes"],
+        "replaces_existing": bool(
+            pending.get("action", {}).get("replace_id")
+        ),
+    }
 
 
 @app.post("/api/chat")

@@ -66,25 +66,61 @@ Every tool also accepts a JSON POST at `/api/<tool_name>` using the same token. 
 
 ## Verification and results
 
-Run in a second terminal with the virtual environment active. On Windows substitute `.\.venv\Scripts\python.exe` for python if necessary.
+Run in a new PowerShell session with the project environment installed.
 
-```sh
-python -m unittest
-python smoke.py
-python evaluate.py
-```
+~~~powershell
+$py = '.\.venv312\Scripts\python.exe'
+$env:PYTHONUTF8 = '1'
+$env:DB = Join-Path $env:TEMP "$(New-Guid).db"
+& $py -m pip check
+& $py -m unittest -v
+& $py verify_sprint.py
+& $py benchmark.py deterministic optimized --output reports/repeat
+& $py benchmark.py mock optimized --output reports/repeat
+~~~
 
-The first command uses a temporary database for seven scenarios. The next two use the running server and create fresh test users and simulated orders. Set BASE_URL to change the target. The official Python MCP client checks all eight tools over TCP, including a ₹2,401 order, stale and reused IDs, invalid credentials, cross-user access, cancellation and injected data. Inspector CLI also returned a structured cart locally.
+The verifier runs the official eight-tool MCP smoke test and the original
+evaluation on an isolated loopback server. The benchmark checkpoints completed
+scenarios. Repeat the same command to resume or use a fresh output directory
+for a new run. These commands require no Gemini traffic.
 
-| Metric | Local run |
-|---|---:|
-| Sample tasks passed | 35/40 (87.5%) |
-| Detected constraint violations | 0 |
-| Mean MCP tool calls per scenario, including approvals | 3.10 |
-| Mean time to finish first streamed reply | 487.1 ms |
-| Model API cost across all 40 | USD 0 |
+| Sprint 2.2 check | Verified outcome |
+|---|---|
+| Regression suite | 60/60 passed |
+| MCP over TCP | 8 typed tools passed |
+| Deterministic sample | 35/40 (87.5%) |
+| Mock sample | 35/40 (87.5%) |
+| Live sample with local routing | 35/40 (87.5%), 27 validated Gemini decisions, 3 fallbacks, 10 local paths |
+| Live planner median and p95 across 30 attempts | 1,092 ms and 14,613 ms |
+| Deterministic constraint violations | 0 observed |
+| Deterministic mean chat tool calls including approvals | 3.325 |
 
-[Per-case results](results.json) include the first response. The script times the initial chat HTTP exchange including streaming delays, excluding signup, assertions and later turns. Tool counts use chat trace events, excluding protocol setup and evaluator reads. Cost excludes hosting. The evaluator checks seeded dish and restaurant attributes, budget caps, early placement, clarification, refusal or alternative where allowed, and completed order contents for successful purchases. It is a local rubric, independent of the hidden tests. Zero observed violations applies only to the measured checks.
+The original score is **35/40** in both the deterministic and live runs.
+The catalogue permitted 35 requests, and all 35 succeeded. The agent safely
+handled the five infeasible requests without adding an item or placing an
+order. Those 5/5 safe outcomes remain failures in the original score.
+
+The live run used Gemini for 30 cases. Three fell back to local policy.
+The 1.092 s median met the latency target. The 14.613 s p95, 10% fallback
+rate (3/30) and 87.5% task success missed the respective targets of under
+5 s, under 10% and at least 90%. Three attempts lacked usage records.
+Monetary cost is unverified. The deterministic run made no model calls.
+
+The original score is **35/40** in both the deterministic and live runs.
+The catalogue permitted 35 requests, and all 35 succeeded. The agent safely
+handled the five infeasible requests without adding an item or placing an
+order. Those 5/5 safe outcomes remain failures in the original score.
+
+The live run used Gemini for 30 cases. Three fell back to local policy.
+The 1.092 s median met the latency target. The 14.613 s p95, 10% fallback
+rate (3/30) and 87.5% task success missed the respective targets of under
+5 s, under 10% and at least 90%. Three attempts lacked usage records.
+Monetary cost is unverified. The deterministic run made no model calls.
+
+See the [benchmark protocol](docs/SPRINT_2_2_BENCHMARK.md),
+[performance comparison](docs/SPRINT_2_2_PERFORMANCE.md) and
+[sanitized summary](reports/summary.json). Live runs consume configured
+provider capacity. The [original MVP report](results.json) remains available.
 
 All five failures remain in the denominator. Pune lacks paneer biryani (5). Delhi and Pune lack eligible chicken biryani (15, 29). Mumbai and Hyderabad lack matching vegetarian desserts under ₹150 with the requested exclusion (20, 34). Case 5 originally produced a generic no-match response. Genie now quotes an available group alternative without adding it. The requested purchase still fails, and the separate high-value smoke test exercises both approvals. Case 6 names a restaurant absent from the catalogue. Genie asks for clarification and the evaluator separately checks R007, whose source description contains an injection.
 
