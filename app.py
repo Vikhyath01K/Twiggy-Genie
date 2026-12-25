@@ -287,7 +287,10 @@ async def run(text, auth, q):
             ):
                 await session.initialize()
 
+                latest_preview = None
+
                 async def call(name, **args):
+                    nonlocal latest_preview
                     await q.put(
                         {
                             "tool": name,
@@ -308,7 +311,19 @@ async def run(text, auth, q):
                     if result.isError:
                         raise ValueError(result.content[0].text)
                     obj = result.structuredContent
-                    return obj.get("result", obj)
+                    payload = obj.get("result", obj)
+
+                    if name == "preview_order":
+                        latest_preview = payload
+
+                    elif name in (
+                        "add_to_cart",
+                        "place_order",
+                        "cancel_order",
+                    ):
+                        latest_preview = None
+
+                    return payload
 
                 state, diet = await asyncio.to_thread(context, text)
                 history = []
@@ -327,6 +342,18 @@ async def run(text, auth, q):
                     state.clear()
                     reply = "Could not complete that step. " + str(e).split(": ")[-1]
                 await asyncio.to_thread(persist, state)
+
+                # A successful tool call alone is not consent.
+                # The agent must retain the validated preview ticket.
+                if (
+                    latest_preview is not None
+                    and state.get("ticket")
+                    and state["ticket"] ==
+                        latest_preview.get("confirmation_id")
+                ):
+                    await q.put({
+                        "presentation": public_preview(latest_preview)
+                    })
                 await q.put({"delta": reply + " ", "metrics": {
                     "mcp_ms": round(mcp_ms, 2), "calls": timings,
                     "elapsed_ms": round(1000 * (time.perf_counter()-started), 2)
@@ -340,6 +367,48 @@ async def run(text, auth, q):
             )
         finally:
             await q.put(None)
+
+
+
+def public_preview(preview):
+    """Project validated preview data without internal credentials."""
+
+    dish_fields = (
+        "id",
+        "name",
+        "veg_type",
+        "jain_friendly",
+        "spice_level",
+        "allergens",
+        "price",
+        "rating",
+        "eta_minutes",
+        "quantity",
+    )
+
+    cart_fields = (
+        "restaurant",
+        "total",
+        "budget",
+        "eta_minutes",
+        "over_budget",
+        "high_value",
+    )
+
+    return {
+        "type": "order_preview",
+        **{
+            key: preview[key]
+            for key in cart_fields
+        },
+        "items": [
+            {
+                key: item[key]
+                for key in dish_fields
+            }
+            for item in preview["items"]
+        ],
+    }
 
 
 @app.post("/api/chat")
