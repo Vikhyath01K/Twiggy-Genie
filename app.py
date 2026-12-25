@@ -288,9 +288,11 @@ async def run(text, auth, q):
                 await session.initialize()
 
                 latest_preview = None
+                latest_reconfirmation = None
+                searched_dishes = {}
 
                 async def call(name, **args):
-                    nonlocal latest_preview
+                    nonlocal latest_preview, latest_reconfirmation
                     await q.put(
                         {
                             "tool": name,
@@ -312,6 +314,32 @@ async def run(text, auth, q):
                         raise ValueError(result.content[0].text)
                     obj = result.structuredContent
                     payload = obj.get("result", obj)
+
+                    if name == "place_order":
+                        latest_reconfirmation = (
+                            payload
+                            if payload.get("requires_reconfirmation")
+                            else None
+                        )
+
+                    elif name in (
+                        "add_to_cart",
+                        "preview_order",
+                        "cancel_order",
+                    ):
+                        latest_reconfirmation = None
+
+                    if name == "search_restaurants":
+                        for restaurant in payload.get(
+                            "restaurants", []
+                        ):
+                            for dish in restaurant.get("dishes", []):
+                                key = (
+                                    dish["id"],
+                                    dish["price"],
+                                    dish["eta_minutes"],
+                                )
+                                searched_dishes[key] = dish
 
                     if name == "preview_order":
                         latest_preview = payload
@@ -354,6 +382,28 @@ async def run(text, auth, q):
                     await q.put({
                         "presentation": public_preview(latest_preview)
                     })
+                if (
+                    latest_reconfirmation is not None
+                    and state.get("ticket")
+                    and state["ticket"] ==
+                        latest_reconfirmation.get("confirmation_id")
+                ):
+                    await q.put({
+                        "presentation": public_reconfirmation(
+                            latest_reconfirmation
+                        )
+                    })
+
+                alternative = public_alternative(
+                    state.get("pending"),
+                    searched_dishes,
+                )
+
+                if alternative is not None and not state.get("ticket"):
+                    await q.put({
+                        "presentation": alternative
+                    })
+
                 await q.put({"delta": reply + " ", "metrics": {
                     "mcp_ms": round(mcp_ms, 2), "calls": timings,
                     "elapsed_ms": round(1000 * (time.perf_counter()-started), 2)
@@ -368,6 +418,18 @@ async def run(text, auth, q):
         finally:
             await q.put(None)
 
+
+
+
+def public_reconfirmation(result):
+    """Expose approval details without confirmation credentials."""
+
+    return {
+        "type": "order_reconfirmation",
+        "total": result["total"],
+        "message": result["message"],
+        "requires_reconfirmation": True,
+    }
 
 
 def public_preview(preview):
@@ -388,6 +450,8 @@ def public_preview(preview):
 
     cart_fields = (
         "restaurant",
+        "address",
+        "expires_at",
         "total",
         "budget",
         "eta_minutes",
@@ -408,6 +472,57 @@ def public_preview(preview):
             }
             for item in preview["items"]
         ],
+    }
+
+
+
+def public_alternative(pending, dishes):
+    """Expose only the selected alternative's public metadata."""
+
+    if not isinstance(pending, dict):
+        return None
+
+    change = pending.get("change")
+
+    if change not in (
+        "dish", "replace", "max_eta_minutes", "max_price"
+    ):
+        return None
+
+    key = (
+        pending.get("id"),
+        pending.get("price"),
+        pending.get("eta"),
+    )
+
+    dish = dishes.get(key)
+
+    if dish is None:
+        return None
+
+    fields = (
+        "id", "name", "veg_type", "jain_friendly",
+        "spice_level", "allergens", "price",
+        "rating", "eta_minutes",
+    )
+
+    item = {
+        field: dish[field]
+        for field in fields
+    }
+
+    item["quantity"] = pending["qty"]
+
+    return {
+        "type": "alternative_offer",
+        "change": change,
+        "item": item,
+        "subtotal": item["price"] * item["quantity"],
+        "proposed_limit": pending.get("cap"),
+        "eta_minutes": item["eta_minutes"],
+        "replaces_existing": bool(
+            pending.get("action", {}).get("replace_id")
+        ),
     }
 
 

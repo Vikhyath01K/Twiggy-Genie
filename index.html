@@ -1379,6 +1379,204 @@ dialog::backdrop {
 
 </style>
 
+<style id="alternative-presentation-system">
+
+.alternative-presentation {
+  border-color: rgba(251, 191, 36, .35);
+}
+
+.alternative-eyebrow {
+  color: var(--warning);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  margin-bottom: 10px;
+}
+
+.alternative-reason {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.alternative-warning {
+  padding: 10px 12px;
+  background: rgba(251, 191, 36, .07);
+  color: var(--warning);
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+</style>
+
+<style id="premium-checkout-system">
+
+.checkout-presentation {
+  width: min(100%, 580px);
+  box-sizing: border-box;
+  padding: 20px;
+  margin: 12px 0 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text);
+}
+
+.checkout-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--primary-hover);
+  margin-bottom: 8px;
+}
+
+.checkout-heading {
+  font-size: 23px;
+  margin: 0 0 14px;
+}
+
+.checkout-restaurant {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.checkout-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.checkout-item-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.checkout-item > b {
+  white-space: nowrap;
+}
+
+.checkout-delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  margin: 14px 0;
+  background: var(--surface-raised);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.checkout-delivery small {
+  font-size: 10px;
+  letter-spacing: .8px;
+}
+
+.checkout-budget {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  margin: 14px 0;
+}
+
+.checkout-warning {
+  color: var(--warning);
+  background: rgba(251, 191, 36, .08);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 10px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.checkout-total {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+
+.checkout-total-value {
+  color: var(--primary-hover);
+  font-size: 27px;
+}
+
+.checkout-expiry {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 14px;
+}
+
+.checkout-expired {
+  color: #f87171;
+}
+
+.checkout-reconfirmation {
+  border-color: rgba(251, 191, 36, .5);
+}
+
+.checkout-reconfirmation .checkout-eyebrow {
+  color: var(--warning);
+}
+
+#actions button.checkout-confirm {
+  background: var(--primary);
+  color: #101113;
+  border-color: var(--primary);
+  font-weight: 700;
+}
+
+#actions button.checkout-cancel {
+  background: var(--surface-raised);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+#actions button.checkout-confirm:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  background: var(--surface-raised);
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+@media (max-width: 820px) {
+  .checkout-presentation {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .checkout-heading {
+    font-size: 19px;
+  }
+
+  .checkout-total-value {
+    font-size: 23px;
+  }
+
+  #actions button.checkout-confirm,
+  #actions button.checkout-cancel {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+}
+
+</style>
+
+
+
+
+
 
 
 
@@ -2289,6 +2487,506 @@ dialog::backdrop {
       scrollFeed();
     }
 
+
+    function renderAlternative(p) {
+      if (!p || p.type !== "alternative_offer" || !p.item) {
+        return;
+      }
+
+      const item = p.item;
+
+      const card = node(
+        $("feed"), "div", "",
+        "food-presentation alternative-presentation"
+      );
+
+      node(
+        card, "div",
+        "SUGGESTED ALTERNATIVE",
+        "alternative-eyebrow"
+      );
+
+      const reasons = {
+        dish: "A different dish is available.",
+        replace: "Replace your existing selection.",
+        max_eta_minutes: "A longer delivery time is required.",
+        max_price: "A higher spending limit is required."
+      };
+
+      node(
+        card, "div",
+        reasons[p.change] || "Review this alternative.",
+        "alternative-reason"
+      );
+
+      const dish = node(
+        card, "div", "", "presentation-dish"
+      );
+
+      const heading = node(
+        dish, "div", "", "presentation-dish-header"
+      );
+
+      node(
+        heading, "span", "??",
+        "presentation-food-icon"
+      );
+
+      const details = node(
+        heading, "div", "",
+        "presentation-dish-details"
+      );
+
+      node(details, "b", item.name);
+
+      node(
+        details, "div",
+        item.quantity + " ? " + money(item.price),
+        "muted"
+      );
+
+      node(
+        heading, "b",
+        money(p.subtotal),
+        "presentation-price"
+      );
+
+      const tags = node(
+        dish, "div", "", "presentation-tags"
+      );
+
+      const labels = {
+        veg: "Vegetarian",
+        nonveg: "Non-vegetarian",
+        egg: "Contains egg",
+        eggetarian: "Eggetarian"
+      };
+
+      node(
+        tags, "span",
+        labels[item.veg_type] || item.veg_type,
+        "presentation-tag" +
+        (item.veg_type === "veg" ? " vegetarian" : "")
+      );
+
+      if (item.jain_friendly) {
+        node(
+          tags, "span", "Jain friendly",
+          "presentation-tag vegetarian"
+        );
+      }
+
+      const stats = node(
+        dish, "div", "", "presentation-stats"
+      );
+
+      for (const [label, value] of [
+        ["Delivery", item.eta_minutes + " min"],
+        ["Rating", String(item.rating)],
+        ["Spice level", item.spice_level + "/5"]
+      ]) {
+        const stat = node(
+          stats, "div", "", "presentation-stat"
+        );
+
+        node(stat, "b", value);
+        node(stat, "small", label);
+      }
+
+      const allergens = Array.isArray(item.allergens)
+        ? item.allergens
+        : null;
+
+      node(
+        dish, "div",
+        allergens === null
+          ? "Allergen information unavailable."
+          : allergens.length
+            ? "Listed allergens: " + allergens.join(", ")
+            : "No allergens listed in the catalogue.",
+        "presentation-allergens"
+      );
+
+      const summary = node(
+        card, "div", "", "presentation-summary"
+      );
+
+      const subtotal = node(
+        summary, "div", "", "row"
+      );
+
+      node(subtotal, "span", "Alternative subtotal", "muted");
+      node(subtotal, "b", money(p.subtotal));
+
+      if (p.proposed_limit != null) {
+        const limit = node(
+          summary, "div", "", "row"
+        );
+
+        node(limit, "span", "Proposed spending limit", "muted");
+        node(limit, "b", money(p.proposed_limit));
+      }
+
+      if (p.replaces_existing) {
+        node(
+          card, "div",
+          "Acceptance will replace an existing cart item.",
+          "alternative-warning"
+        );
+      }
+
+      if (p.change === "max_price") {
+        node(
+          card, "div",
+          "Acceptance permits the proposed higher spending limit.",
+          "alternative-warning"
+        );
+      }
+
+      if (p.change === "max_eta_minutes") {
+        node(
+          card, "div",
+          "Acceptance permits the proposed longer delivery time.",
+          "alternative-warning"
+        );
+      }
+
+      node(
+        card, "div",
+        "Nothing has been added to your cart.",
+        "alternative-warning"
+      );
+
+      node(
+        card, "div",
+        "Accepting this suggestion does not place an order.",
+        "presentation-footer"
+      );
+
+      scrollFeed();
+    }
+
+
+    let checkoutTimer = null;
+
+    function stopCheckoutTimer() {
+      if (checkoutTimer !== null) {
+        clearInterval(checkoutTimer);
+        checkoutTimer = null;
+      }
+    }
+
+    function renderCheckout(p) {
+      if (!p || ![
+        "order_preview",
+        "order_reconfirmation"
+      ].includes(p.type)) {
+        return;
+      }
+
+      const reconfirm =
+        p.type === "order_reconfirmation";
+
+      const card = node(
+        $("feed"), "div", "",
+        "checkout-presentation"
+      );
+
+      if (reconfirm) {
+        card.classList.add("checkout-reconfirmation");
+      }
+
+      node(
+        card,
+        "div",
+        reconfirm
+          ? "ADDITIONAL APPROVAL"
+          : "SECURE CHECKOUT",
+        "checkout-eyebrow"
+      );
+
+      node(
+        card,
+        "h2",
+        reconfirm
+          ? "Additional approval required"
+          : "Review your order",
+        "checkout-heading"
+      );
+
+      if (reconfirm) {
+        node(
+          card,
+          "div",
+          p.message,
+          "checkout-warning"
+        );
+
+        node(
+          card,
+          "div",
+          "No order has been placed yet.",
+          "muted"
+        );
+
+      } else {
+        node(
+          card,
+          "div",
+          p.restaurant,
+          "checkout-restaurant"
+        );
+
+        for (const item of p.items || []) {
+          const row = node(
+            card, "div", "",
+            "checkout-item"
+          );
+
+          const details = node(
+            row, "div", "",
+            "checkout-item-details"
+          );
+
+          node(details, "b", item.name);
+
+          node(
+            details,
+            "small",
+            item.quantity + " × " + money(item.price),
+            "muted"
+          );
+
+          node(
+            row,
+            "b",
+            money(item.price * item.quantity)
+          );
+        }
+
+        const delivery = node(
+          card, "div", "",
+          "checkout-delivery"
+        );
+
+        node(
+          delivery,
+          "small",
+          "DELIVERY ADDRESS",
+          "muted"
+        );
+
+        node(
+          delivery,
+          "b",
+          p.address || "Address unavailable"
+        );
+
+        node(
+          delivery,
+          "div",
+          p.eta_minutes + " min estimated delivery",
+          "muted"
+        );
+
+        const budget = node(
+          card, "div", "",
+          "checkout-budget"
+        );
+
+        const budgetRow = node(
+          budget, "div", "", "row"
+        );
+
+        node(budgetRow, "span", "Saved budget");
+        node(budgetRow, "b", money(p.budget));
+
+        if (p.over_budget) {
+          node(
+            budget,
+            "div",
+            money(p.total - p.budget) +
+              " above your saved budget",
+            "checkout-warning"
+          );
+        } else {
+          node(
+            budget,
+            "div",
+            "Within your saved budget",
+            "budget-safe"
+          );
+        }
+
+        if (p.high_value) {
+          node(
+            card,
+            "div",
+            "This order exceeds ₹2,000.",
+            "checkout-warning"
+          );
+        }
+
+        if (p.high_value || p.over_budget) {
+          node(
+            card,
+            "div",
+            "A separate additional approval will be required.",
+            "checkout-warning"
+          );
+        }
+      }
+
+      const total = node(
+        card, "div", "",
+        "row checkout-total"
+      );
+
+      node(total, "b", "Order total");
+
+      node(
+        total,
+        "b",
+        money(p.total),
+        "checkout-total-value"
+      );
+
+      const status = node(
+        card, "div", "",
+        "checkout-expiry"
+      );
+
+      node(
+        card,
+        "div",
+        "Simulated ordering · No real payment",
+        "presentation-footer"
+      );
+
+      scrollFeed();
+
+      return status;
+    }
+
+
+    function installCheckoutActions(p, status) {
+      stopCheckoutTimer();
+
+      const reconfirm =
+        p.type === "order_reconfirmation";
+
+      const actions = $("actions");
+
+      actions.replaceChildren();
+
+      const cancel = button(
+        actions,
+        reconfirm ? "Decline" : "Cancel checkout",
+        () => ask("no")
+      );
+
+      cancel.classList.add("checkout-cancel");
+
+      const confirm = button(
+        actions,
+        reconfirm
+          ? "Approve " + money(p.total)
+          : "Confirm order · " + money(p.total),
+        () => {
+          if (confirm.disabled || busy) return;
+
+          if (!reconfirm) {
+            const expiry = Number(p.expires_at);
+
+            if (
+              !Number.isFinite(expiry) ||
+              expiry <= Date.now() / 1000
+            ) {
+              confirm.disabled = true;
+              return;
+            }
+          }
+
+          confirm.disabled = true;
+          ask("yes");
+        }
+      );
+
+      confirm.classList.add("checkout-confirm");
+
+      if (reconfirm) {
+        status.textContent =
+          "Separate explicit approval required.";
+
+        // The backend does not expose the second
+        // confirmation's exact expiry timestamp.
+        // Server-side expiry remains authoritative.
+        return;
+      }
+
+      function updateExpiry() {
+        if (!confirm.isConnected) {
+          stopCheckoutTimer();
+          return false;
+        }
+
+        const expiry = Number(p.expires_at);
+
+        if (
+          p.expires_at == null ||
+          !Number.isFinite(expiry)
+        ) {
+          status.textContent =
+            "Preview expiry unavailable. Request a new preview.";
+
+          status.classList.add("checkout-expired");
+
+          confirm.disabled = true;
+
+          stopCheckoutTimer();
+
+          return false;
+        }
+
+        const remaining = Math.max(
+          0,
+          Math.ceil(expiry - Date.now() / 1000)
+        );
+
+        if (remaining === 0) {
+          status.textContent =
+            "Preview expired. Request a fresh preview.";
+
+          status.classList.add("checkout-expired");
+
+          confirm.disabled = true;
+          confirm.textContent = "Preview expired";
+
+          stopCheckoutTimer();
+
+          return false;
+        }
+
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+
+        status.textContent =
+          "Preview expires in " +
+          String(minutes).padStart(2, "0") +
+          ":" +
+          String(seconds).padStart(2, "0");
+
+        return true;
+      }
+
+      if (updateExpiry()) {
+        checkoutTimer = setInterval(
+          updateExpiry,
+          1000
+        );
+      }
+    }
+
     async function ask(text) {
     
       if (busy || !text.trim()) return;
@@ -2299,6 +2997,7 @@ dialog::backdrop {
     $("send").querySelector('button[aria-label="Send"]').disabled = true;
     
       $("hero").hidden = true;
+      stopCheckoutTimer();
       $("actions").replaceChildren();
       $("msg").value = "";
       node($("feed"), "div", text, "bubble mine");
@@ -2401,14 +3100,39 @@ dialog::backdrop {
           );
         }
 
+        let checkoutStatus = null;
+
         if (presentation && answer?.textContent.trim()) {
-          renderPresentation(presentation);
+          if (presentation.type === "alternative_offer") {
+            renderAlternative(presentation);
+
+          } else if (
+            presentation.type === "order_preview" ||
+            presentation.type === "order_reconfirmation"
+          ) {
+            checkoutStatus = renderCheckout(presentation);
+          }
         }
 
-        if (answer?.textContent.includes("Reply yes")) {
-    
-          button($("actions"), "Yes, confirm", () => ask("yes"));
-          button($("actions"), "No, stop", () => ask("no"));
+        if (presentation?.type === "alternative_offer") {
+
+          button(
+            $("actions"),
+            "Accept alternative",
+            () => ask("show me that option")
+          );
+
+          button(
+            $("actions"),
+            "Decline",
+            () => ask("no")
+          );
+
+        } else if (checkoutStatus) {
+          installCheckoutActions(
+            presentation,
+            checkoutStatus
+          );
         }
         if (voice && answer && window.speechSynthesis) {
           let u = new SpeechSynthesisUtterance(answer.textContent);
