@@ -916,6 +916,271 @@ dialog::backdrop {
 
 </style>
 
+<style id="premium-cart-system">
+
+#cart {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#empty {
+  min-height: 150px;
+  padding: 20px 8px;
+}
+
+.empty-cart-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.cart-restaurant {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0 14px;
+}
+
+.restaurant-icon,
+.cart-food-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #38251b;
+  color: var(--primary-hover);
+  font-size: 23px;
+}
+
+.restaurant-details,
+.cart-food-details {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cart-address {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.cart-food-card {
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border-radius: 16px;
+}
+
+.cart-food-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cart-food-details b {
+  font-size: 14px;
+}
+
+.cart-food-details .muted {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.cart-remove {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 6px;
+  font-size: 20px;
+}
+
+.cart-remove:hover {
+  color: #f87171;
+}
+
+.cart-food-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.quantity-control button {
+  width: 34px;
+  min-height: 34px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--primary-hover);
+  font-size: 18px;
+}
+
+.quantity-value {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 650;
+}
+
+.cart-line-total {
+  color: var(--primary-hover);
+  font-size: 16px;
+}
+
+.cart-budget {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  padding: 14px;
+  margin-top: 4px;
+}
+
+.budget-amounts {
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.budget-safe {
+  color: var(--success);
+  font-size: 11px;
+}
+
+.budget-warning {
+  color: var(--warning);
+  font-size: 11px;
+}
+
+.budget-meter {
+  height: 7px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.budget-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: inherit;
+  transition: width 180ms ease;
+}
+
+.budget-fill.over {
+  background: var(--warning);
+}
+
+.cart-approval-warning {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#mobile-navigation button {
+  position: relative;
+}
+
+#mobile-navigation .mobile-cart-count {
+  position: absolute;
+  top: 2px;
+  right: 10px;
+  background: var(--primary);
+  color: #101113;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  padding: 0 4px;
+  border-radius: 20px;
+}
+
+.mobile-cart-count[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-fill {
+    transition: none;
+  }
+}
+
+
+/* Empty cart refinement */
+
+#empty::before,
+#empty::after {
+    content: none !important;
+    display: none !important;
+}
+
+#empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 20px 8px;
+    margin: 0;
+    text-align: center;
+}
+
+#empty .empty-cart-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 0 4px;
+    padding: 0;
+    background: #38251b;
+    border-radius: 16px;
+    font-size: 26px;
+}
+
+#empty b {
+    font-size: 16px;
+    margin: 0;
+}
+
+#empty .muted {
+    font-size: 13px;
+    margin: 0;
+}
+
+.cart-budget {
+    padding: 12px;
+    margin-top: 0;
+}
+
+.budget-amounts {
+    margin-top: 10px;
+}
+
+.budget-meter {
+    margin: 10px 0;
+}
+
+</style>
+
+
+
 <header>
     <b class="brand">twiggy<span> genie</span></b>
     <nav>
@@ -1206,40 +1471,291 @@ dialog::backdrop {
       el.onclick = fn;
       return el;
     }
+
+    function money(value) {
+      return "₹" + Number(value).toLocaleString("en-IN");
+    }
+
     function paint(c) {
-      $("cart").replaceChildren();
-      $("total").textContent = "₹" + c.total;
-      $("checkout").disabled = !c.items.length;
-      let n = c.items.reduce((a, x) => a + x.quantity, 0);
-      $("count").textContent = n + " item" + (n === 1 ? "" : "s");
-      if (!n) {
-        let empty = node($("cart"), "div", "");
-        empty.id = "empty";
-        node(empty, "b", "Nothing here yet");
-        node(empty, "div", "Ask Genie to find your first dish.", "muted");
-      } else {
-        node($("cart"), "b", c.restaurant);
-        node($("cart"), "div", c.eta_minutes + " min · " + c.address, "muted");
-      }
-      for (let i of c.items) {
-        node($("cart"), "div", i.name);
-        let row = node($("cart"), "div", "", "row"),
-          ctrl = node(row, "section", "");
-        for (let v of [-1, 1]) {
-          if (v === 1) node(ctrl, "span", i.quantity);
-          button(ctrl, v === 1 ? "+" : "−", () =>
-            ask(
-              i.quantity + v
-                ? "make it " + (i.quantity + v) + " " + i.id
-                : "remove " + i.id,
-            ),
+      const cart = $("cart");
+      cart.replaceChildren();
+
+      const items = c.items || [];
+      const total = Number(c.total || 0);
+      const budget = Number(c.budget ?? profile.budget);
+      const count = items.reduce(
+        (sum, item) => sum + item.quantity, 0
+      );
+
+      $("total").textContent = money(total);
+      $("checkout").disabled = items.length === 0;
+
+      $("count").textContent =
+        count + " item" + (count === 1 ? "" : "s");
+
+      const cartNav = document.querySelector(
+        '#mobile-navigation button[data-view="cart"]'
+      );
+
+      if (cartNav) {
+        let counter = cartNav.querySelector(".mobile-cart-count");
+
+        if (!counter) {
+          counter = node(
+            cartNav, "span", "", "mobile-cart-count"
           );
         }
-        node(row, "b", "₹" + i.price * i.quantity);
+
+        counter.textContent = String(count);
+        counter.hidden = count === 0;
       }
-      if (c.over_budget)
-        node($("cart"), "small", "Over your budget · extra approval required");
+
+      // Empty cart
+
+      if (!items.length) {
+        const empty = node(cart, "div", "");
+        empty.id = "empty";
+
+        node(empty, "div", "🛍", "empty-cart-icon");
+        node(empty, "b", "Nothing here yet");
+
+        node(
+          empty,
+          "div",
+          "Ask Genie to find your first dish.",
+          "muted"
+        );
+      }
+
+      // Restaurant and delivery information
+
+      if (items.length) {
+        const restaurant = node(
+          cart, "div", "", "cart-restaurant"
+        );
+
+        node(
+          restaurant, "span", "⌂", "restaurant-icon"
+        );
+
+        const details = node(
+          restaurant, "div", "", "restaurant-details"
+        );
+
+        node(details, "b", c.restaurant || "Restaurant");
+
+        node(
+          details,
+          "div",
+          c.eta_minutes + " min estimated delivery",
+          "muted"
+        );
+
+        if (c.address) {
+          node(
+            details,
+            "div",
+            c.address,
+            "cart-address"
+          );
+        }
+      }
+
+      // Structured food cards
+
+      for (const item of items) {
+        const card = node(
+          cart, "div", "", "cart-food-card"
+        );
+
+        const header = node(
+          card, "div", "", "cart-food-header"
+        );
+
+        node(
+          header, "span", "🍴", "cart-food-icon"
+        );
+
+        const details = node(
+          header, "div", "", "cart-food-details"
+        );
+
+        node(details, "b", item.name);
+
+        node(
+          details,
+          "div",
+          money(item.price) + " per item",
+          "muted"
+        );
+
+        const remove = button(
+          header, "×", () => ask("remove " + item.id)
+        );
+
+        remove.className = "cart-remove";
+
+        remove.setAttribute(
+          "aria-label", "Remove " + item.name
+        );
+
+        const row = node(
+          card, "div", "", "cart-food-footer"
+        );
+
+        const controls = node(
+          row, "div", "", "quantity-control"
+        );
+
+        const minus = button(controls, "−", () => {
+          const next = item.quantity - 1;
+
+          ask(
+            next > 0
+              ? "make it " + next + " " + item.id
+              : "remove " + item.id
+          );
+        });
+
+        minus.setAttribute(
+          "aria-label",
+          "Decrease quantity of " + item.name
+        );
+
+        node(
+          controls,
+          "span",
+          String(item.quantity),
+          "quantity-value"
+        );
+
+        const plus = button(controls, "+", () => {
+          ask(
+            "make it " +
+            (item.quantity + 1) +
+            " " + item.id
+          );
+        });
+
+        plus.setAttribute(
+          "aria-label",
+          "Increase quantity of " + item.name
+        );
+
+        plus.disabled = item.quantity >= 99;
+
+        node(
+          row,
+          "b",
+          money(item.price * item.quantity),
+          "cart-line-total"
+        );
+      }
+
+      // Budget visualization
+
+      if (Number.isFinite(budget) && budget > 0) {
+        const percent = Math.round(total / budget * 100);
+
+        const budgetCard = node(
+          cart, "div", "", "cart-budget"
+        );
+
+        const heading = node(
+          budgetCard, "div", "", "row"
+        );
+
+        node(heading, "b", "Your budget");
+
+        node(
+          heading,
+          "span",
+          total > budget ? "Over budget" : "Within budget",
+          total > budget
+            ? "budget-warning"
+            : "budget-safe"
+        );
+
+        const amounts = node(
+          budgetCard, "div", "", "row budget-amounts"
+        );
+
+        node(
+          amounts,
+          "b",
+          money(total) + " / " + money(budget)
+        );
+
+        node(amounts, "span", percent + "%", "muted");
+
+        const meter = node(
+          budgetCard, "div", "", "budget-meter"
+        );
+
+        meter.setAttribute("role", "progressbar");
+        meter.setAttribute("aria-label", "Budget utilization");
+        meter.setAttribute("aria-valuemin", "0");
+        meter.setAttribute("aria-valuemax", "100");
+
+        meter.setAttribute(
+          "aria-valuenow",
+          String(Math.max(0, Math.min(percent, 100)))
+        );
+
+        meter.setAttribute(
+          "aria-valuetext",
+          percent + " percent of budget used"
+        );
+
+        const fill = node(
+          meter, "div", "", "budget-fill"
+        );
+
+        fill.style.width =
+          Math.max(0, Math.min(percent, 100)) + "%";
+
+        if (total > budget) {
+          fill.classList.add("over");
+        }
+
+        node(
+          budgetCard,
+          "div",
+          money(Math.abs(budget - total)) +
+            (total > budget
+              ? " above budget"
+              : " remaining"),
+          "muted"
+        );
+      }
+
+      // Backend-authoritative confirmation warnings
+
+      if (c.over_budget || c.high_value) {
+        const warning = node(
+          cart, "div", "", "cart-approval-warning"
+        );
+
+        node(warning, "b", "Additional approval required");
+
+        if (c.over_budget) {
+          node(
+            warning,
+            "div",
+            "This order exceeds your saved budget."
+          );
+        }
+
+        if (c.high_value) {
+          node(
+            warning,
+            "div",
+            "This order exceeds ₹2,000."
+          );
+        }
+      }
     }
+
     async function track(id) {
       if (id === watching) return;
       watching = id;
